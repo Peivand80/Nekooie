@@ -1,0 +1,33 @@
+{% extends "base.html" %}{% load static fa market_charts %}
+{% block head %}<link rel="stylesheet" href="{% static 'css/market-history.css' %}"><link rel="preload" as="image" href="{% static 'img/gold-atelier.webp' %}">{% endblock %}
+{% block content %}
+<section class="atelier-hero" aria-labelledby="hero-title">
+  <div class="container hero-scene">
+    <div class="hero-copy">
+      <p class="heroline"><span></span> فروشگاه طلای نکویی</p>
+      <h1 id="hero-title">طلای آب‌شده،<br><em>با نشانِ نکویی</em></h1>
+      <p class="hero-intro">طلای آب‌شده و زیورآلات را با عیار مشخص و قیمت شفاف انتخاب کنید و در شعبهٔ کرمان تحویل بگیرید.</p>
+      <div class="atelier-actions"><a class="btn btn-gold" href="{% url 'shop:products' %}"><svg class="icon"><use href="{% static 'img/icons.svg' %}#gold"></use></svg>مشاهده محصولات</a><a class="btn hero-secondary" href="{% url 'core:trust' %}">اعتماد و اصالت</a></div>
+    </div>
+  </div>
+</section>
+<div class="container quick-position">
+ <section class="quick-box" aria-labelledby="quick-title">
+   <div class="quick-heading"><span class="quick-icon"><svg class="icon"><use href="{% static 'img/icons.svg' %}#scale"></use></svg></span><div><h2 id="quick-title">خرید سریع</h2><span>طلای آب‌شده</span></div></div>
+   {% if melted %}
+   <form class="quick-form" action="{{ melted.get_absolute_url }}" method="get" id="quick-buy">
+    <div class="quick-mode" role="group" aria-label="روش محاسبه"><button type="button" data-mode="weight" aria-pressed="true">بر اساس وزن</button><button type="button" data-mode="budget" aria-pressed="false">بر اساس مبلغ</button></div>
+    <label class="quick-entry"><span class="sr-only" id="quick-label">وزن درخواستی</span><input type="text" inputmode="decimal" name="weight" placeholder="مثلاً ۱٫۵" aria-labelledby="quick-label" autocomplete="off" required><span id="quick-unit">گرم</span></label>
+    <button class="btn quick-go" type="submit">محاسبه پیش‌فاکتور</button>
+   </form>
+   {% else %}<p class="quick-pending">محصولات آب‌شده پس از ثبت در فروشگاه اینجا نمایش داده می‌شوند.</p><a class="btn" href="{% url 'pricing:calculator' %}">ماشین‌حساب طلا</a>{% endif %}
+ </section>
+</div>
+{% home_market_charts %}
+{% if products %}<section class="container showcase-section"><div class="showcase-heading"><div><span class="section-stroke"></span><h2>ویترین نکویی</h2></div><a href="{% url 'shop:products' %}">همه محصولات</a></div><div class="grid grid-4">{% for p in products %}{% include "partials/product_card.html" %}{% endfor %}</div></section>{% endif %}
+<section class="container store-band">
+ <div><svg class="icon"><use href="{% static 'img/icons.svg' %}#pin"></use></svg><div><h2>تحویل حضوری در کرمان</h2><p>{{ site.address }}</p></div></div><a class="btn" href="{% url 'core:trust' %}">راهنمای مراجعه به شعبه</a>
+</section>
+{% if faqs %}<section class="container showcase-section faq-section"><div class="showcase-heading"><div><span class="section-stroke"></span><h2>پرسش‌های متداول</h2></div><a href="{% url 'core:faq' %}">همه پرسش‌ها</a></div><div class="faq">{% for f in faqs|slice:":3" %}<details><summary>{{ f.question }}</summary><p>{{ f.answer }}</p></details>{% endfor %}</div></section>{% endif %}
+{% endblock %}
+{% block scripts %}<script src="{% static 'js/quick-buy.js' %}" defer></script>{% endblock %}

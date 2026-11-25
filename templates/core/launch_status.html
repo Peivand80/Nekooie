@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}{% if login_unavailable %}ورود با پیامک{% else %}وضعیت خرید{% endif %} | {{ site.shop_name }}{% endblock %}
+{% block content %}
+<section class="auth-wrap">
+  <div class="card auth-card center">
+    {% if login_unavailable %}
+    <h1>ورود با کد یک‌بارمصرف</h1>
+    <p>ارسال کد ورود پس از تأیید سرویس پیامک فعال می‌شود. در این فاصله می‌توانید محصولات و اطلاعات شعبه را ببینید.</p>
+    {% else %}
+    <h1>ثبت خرید آنلاین هنوز فعال نیست</h1>
+    <p>برای اطلاع از موجودی یا خرید حضوری با شعبه تماس بگیرید.</p>
+    {% endif %}
+    <a class="btn btn-gold" href="{% url 'shop:products' %}">مشاهده محصولات</a>
+    <a class="btn" href="{% url 'core:contact' %}">تماس با شعبه</a>
+  </div>
+</section>
+{% endblock %}

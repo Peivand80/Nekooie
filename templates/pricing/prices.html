@@ -1,0 +1,48 @@
+{% extends "base.html" %}{% load static fa %}
+{% block title %}قیمت لحظه‌ای طلا، سکه و مثقال | {{ site.shop_name }}{% endblock %}
+{% block content %}
+<section class="section container">
+  <div class="section-head">
+    <span class="eyebrow"><span class="live-dot"></span> به‌روزرسانی خودکار هر ۳۰ ثانیه</span>
+    <h1 style="margin-top:.8rem">قیمت <span class="gold-text">لحظه‌ای</span> طلا و سکه</h1>
+    <p class="muted">آخرین به‌روزرسانی: <span data-live-updated>—</span></p>
+  </div>
+  <div class="card card-gold-edge" style="margin-bottom:1.5rem">
+    <div class="flex between wrap">
+      <h3 id="chart-title" style="margin:0">نمودار</h3>
+      <div class="segmented">
+        <button type="button" data-chart-days="1">۱ روز</button>
+        <button type="button" data-chart-days="7" class="active">هفته</button>
+        <button type="button" data-chart-days="30">ماه</button>
+        <button type="button" data-chart-days="365">سال</button>
+      </div>
+    </div>
+    <div class="chart-box" style="margin-top:1rem"><canvas id="price-chart" data-symbol="{{ initial_symbol }}" aria-label="نمودار قیمت"></canvas></div>
+    <p class="help" id="chart-status" role="status"></p>
+  </div>
+  {% for group, items in groups.items %}
+  <h2 style="font-size:1.3rem;margin-top:2rem">{{ group }}</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>عنوان</th><th>قیمت</th><th>تغییر روزانه</th><th>زمان</th><th></th></tr></thead>
+      <tbody>
+      {% for i in items %}
+        <tr>
+          <td><b>{{ i.title }}</b></td>
+          <td class="num"><b data-live-price="{{ i.symbol }}" data-unit="{{ i.unit }}">{% if i.unit == "usd" %}{{ i.last_price|num }}{% else %}{{ i.last_price|toman }}{% endif %}</b> <span class="muted small">{% if i.unit == "usd" %}دلار{% else %}تومان{% endif %}</span></td>
+          <td><span class="badge" data-live-change="{{ i.symbol }}">{{ i.change_percent|fa }}٪</span></td>
+          <td class="small muted">{{ i.last_updated|jdate:"time" }}</td>
+          <td><button class="btn btn-sm" type="button" data-chart-symbol="{{ i.symbol }}" data-unit="{{ i.unit }}">نمودار</button></td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% endfor %}
+  <p class="help" style="margin-top:1rem">قیمت‌ها جنبه اطلاع‌رسانی دارند؛ مبنای معامله، مبلغ پیش‌فاکتور قفل‌شده در زمان ثبت سفارش است. این اطلاعات توصیه سرمایه‌گذاری نیست.</p>
+</section>
+{% endblock %}
+{% block scripts %}
+<script src="{% static 'vendor/chart.umd.min.js' %}"></script>
+<script src="{% static 'js/prices.js' %}"></script>
+{% endblock %}

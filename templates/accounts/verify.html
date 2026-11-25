@@ -1,0 +1,25 @@
+{% extends "base.html" %}{% load static fa %}
+{% block title %}کد تایید | {{ site.shop_name }}{% endblock %}
+{% block content %}
+<div class="auth-wrap">
+  <div class="card card-gold-edge auth-card">
+    <img class="brand-mark" src="{% static 'img/logo.svg' %}" alt="">
+    <h1 class="center" style="font-size:1.5rem">کد تایید را وارد کنید</h1>
+    <p class="center muted small">کد ۶ رقمی به شماره <b class="ltr">{{ mobile|fa }}</b> ارسال شد. <a href="{% url 'accounts:login' %}">ویرایش شماره</a></p>
+    <form method="post" novalidate>
+      {% csrf_token %}
+      <div class="form-group">{{ form.code }}{{ form.code.errors }}</div>
+      <button class="btn btn-gold btn-block btn-lg" type="submit">ورود</button>
+    </form>
+    <form method="post" action="{% url 'accounts:resend' %}" class="center" style="margin-top:1rem">
+      {% csrf_token %}
+      {% if resend_in %}
+        <p class="small muted">ارسال مجدد کد پس از <span class="countdown" id="resend-cd" data-seconds="{{ resend_in }}">{{ resend_in|fa }}</span> ثانیه</p>
+      {% endif %}
+      <button class="btn btn-sm btn-ghost" type="submit" id="resend-btn" {% if resend_in %}disabled{% endif %}>ارسال مجدد کد</button>
+    </form>
+    <p class="note small" style="margin-top:1rem">🔒 این کد را به هیچ‌کس (حتی کارکنان فروشگاه) ندهید.</p>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{% static 'js/resend.js' %}"></script>{% endblock %}

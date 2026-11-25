@@ -1,0 +1,29 @@
+{% load static %}
+{% with p=request.path %}
+<header class="site-header">
+  <div class="container nav">
+    <a class="brand" href="{% url 'core:home' %}" aria-label="صفحه اصلی">
+      <img src="{% static 'img/logo.svg' %}" alt="" width="44" height="44">
+      <span>{{ site.shop_name }}<small>NEKOOIE GOLD</small></span>
+    </a>
+    <ul class="nav-links" id="nav-links">
+      <li><a href="{% url 'core:home' %}" class="{% if p == '/' %}active{% endif %}">خانه</a></li>
+      <li><a href="{% url 'pricing:prices' %}" class="{% if p == '/prices/' %}active{% endif %}">قیمت لحظه‌ای</a></li>
+      <li><a href="{% url 'shop:products' %}" class="{% if '/shop/' in p %}active{% endif %}">خرید طلا</a></li>
+      <li><a href="{% url 'pricing:calculator' %}" class="{% if 'calculator' in p %}active{% endif %}">ماشین‌حساب</a></li>
+      <li><a href="{% url 'blog:list' %}" class="{% if '/mag/' in p %}active{% endif %}">مجله طلا</a></li>
+      <li><a href="{% url 'core:trust' %}" class="{% if p == '/trust/' %}active{% endif %}">اعتماد و اصالت</a></li>
+      <li><a href="{% url 'core:contact' %}" class="{% if p == '/contact/' %}active{% endif %}">تماس</a></li>
+    </ul>
+    <div class="nav-actions">
+      <button class="icon-btn" id="theme-toggle" type="button" aria-label="تغییر تم"><svg class="icon"><use href="{% static 'img/icons.svg' %}#sun"></use></svg></button>
+      {% if user.is_authenticated %}
+        <a class="btn btn-sm" href="{% url 'accounts:dashboard' %}"><svg class="icon"><use href="{% static 'img/icons.svg' %}#user"></use></svg><span class="btn-text">{{ user.get_short_name }}</span></a>
+      {% else %}
+        <a class="btn btn-gold btn-sm" aria-label="حساب کاربری" href="{% url 'accounts:login' %}"><svg class="icon"><use href="{% static 'img/icons.svg' %}#user"></use></svg><span class="btn-text">حساب کاربری</span></a>
+      {% endif %}
+      <button class="icon-btn menu-toggle" id="menu-toggle" type="button" aria-label="منو" aria-expanded="false" aria-controls="nav-links"><svg class="icon"><use href="{% static 'img/icons.svg' %}#menu"></use></svg></button>
+    </div>
+  </div>
+</header>
+{% endwith %}

@@ -1,0 +1,37 @@
+{% load fa %}
+<section class="card stack" id="price-alerts" aria-labelledby="alerts-title">
+  <div><h2 id="alerts-title">هشدار قیمت طلای ۱۸ عیار</h2>
+    <p class="small muted">نرخ بازار هر گرم را پس از ثبت هشدار، هر دقیقه بررسی می‌کنیم. با اولین نرخ تازه‌ای که به شرط شما برسد، یک‌بار خبر می‌دهیم.</p>
+  </div>
+  {% if email_alerts_enabled and not alert_email_confirmed %}
+    {% if user.email %}
+      <form method="post" action="{% url 'accounts:request_alert_email' %}">{% csrf_token %}
+        <p class="small">برای دریافت هشدار ایمیلی، نشانی <bdi>{{ user.email }}</bdi> را تأیید کنید.</p>
+        <button class="btn btn-ghost" type="submit">ارسال لینک تأیید ایمیل</button></form>
+    {% else %}<a href="{% url 'accounts:profile' %}">افزودن ایمیل برای دریافت هشدار</a>{% endif %}
+  {% endif %}
+  {% if alert_form.channel.field.choices %}
+    <form method="post" action="{% url 'accounts:create_alert' %}" class="stack">{% csrf_token %}
+      {% include 'accounts/_alert_fields.html' with form=alert_form %}
+      <div><button class="btn btn-gold" type="submit">ثبت هشدار یک‌باره</button></div>
+    </form>
+  {% else %}<p class="note">برای این حساب هنوز روش ارسال فعالی وجود ندارد.</p>{% endif %}
+  {% for alert in alert_page %}
+    <article class="stack" style="border-top:1px solid var(--border);padding-top:.8rem">
+      <div class="flex between wrap"><strong>{{ alert.get_direction_display }} {{ alert.target_toman|num }} تومان</strong>
+        <span class="badge">{{ alert.get_state_display }}</span></div>
+      <div class="small muted">{{ alert.get_channel_display }}{% if alert.observed_at %} · نرخ ثبت‌شده {{ alert.observed_rial|toman }} تومان در {{ alert.observed_at|jdate }}{% endif %}</div>
+      <div class="flex wrap">
+        {% if alert.state == 'active' %}<a class="btn btn-ghost" href="{% url 'accounts:edit_alert' alert.pk %}">ویرایش</a>{% endif %}
+        {% if alert.state != 'sending' %}<form method="post" action="{% url 'accounts:delete_alert' alert.pk %}">{% csrf_token %}<button type="submit" class="btn btn-ghost">حذف هشدار</button></form>{% endif %}
+      </div>
+    </article>
+  {% endfor %}
+  {% if alert_page.has_other_pages %}
+    <nav class="flex wrap" aria-label="صفحه‌های هشدار">
+      {% if alert_page.has_previous %}<a href="?alerts_page={{ alert_page.previous_page_number }}#price-alerts">صفحه قبل</a>{% endif %}
+      <span>{{ alert_page.number|fa }} از {{ alert_page.paginator.num_pages|fa }}</span>
+      {% if alert_page.has_next %}<a href="?alerts_page={{ alert_page.next_page_number }}#price-alerts">صفحه بعد</a>{% endif %}
+    </nav>
+  {% endif %}
+</section>

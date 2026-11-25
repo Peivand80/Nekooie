@@ -1,0 +1,16 @@
+{% extends "base.html" %}{% load fa %}
+{% block title %}فاکتورهای من | {{ site.shop_name }}{% endblock %}
+{% block content %}
+<div class="container dash">
+  {% include "partials/dash_nav.html" %}
+  <div class="card">
+    <h1 style="font-size:1.5rem">فاکتورهای من</h1>
+    {% if invoices %}
+    <div class="table-wrap"><table>
+      <thead><tr><th>شماره</th><th>تاریخ</th><th>سفارش</th><th>مبلغ (تومان)</th><th></th></tr></thead>
+      <tbody>{% for inv in invoices %}<tr><td class="ltr">{{ inv.number|fa }}</td><td>{{ inv.issued_at|jdate:"date" }}</td><td class="ltr">{{ inv.order.code }}</td><td class="num">{{ inv.total|toman }}</td><td><a class="btn btn-sm" href="{{ inv.get_absolute_url }}">نمایش / چاپ</a></td></tr>{% endfor %}</tbody>
+    </table></div>
+    {% else %}<div class="empty">هنوز فاکتوری صادر نشده است.</div>{% endif %}
+  </div>
+</div>
+{% endblock %}

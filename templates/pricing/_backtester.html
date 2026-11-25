@@ -1,0 +1,44 @@
+{% load fa %}
+<section class="container nk-backtest" id="backtest" aria-labelledby="backtest-heading">
+  <header class="nk-market-head"><div><h2 id="backtest-heading">شبیه‌ساز بازده خرید طلا</h2>
+    <p>اگر در یک تاریخ گذشته طلای ۱۸ عیار خریده بودید، امروز دارایی‌تان چقدر می‌ارزید؟</p></div></header>
+  <div class="nk-backtest-layout">
+    <form action="{% url 'pricing:calculator' %}#backtest" method="get" class="nk-market-card nk-backtest-form">
+      <div class="form-group"><label for="bt-amount">مبلغ سرمایه‌گذاری (تومان)</label><input id="bt-amount" name="amount" value="{{ amount }}" inputmode="numeric" dir="ltr" maxlength="20" required></div>
+      <div class="form-group"><label for="bt-period">زمان خرید</label><select id="bt-period" name="period">
+        <option value="3"{% if period == '3' %} selected{% endif %}>سه ماه پیش</option>
+        <option value="6"{% if period == '6' %} selected{% endif %}>شش ماه پیش</option>
+        <option value="12"{% if period == '12' %} selected{% endif %}>یک سال پیش</option>
+        <option value="custom"{% if period == 'custom' %} selected{% endif %}>تاریخ دلخواه</option>
+      </select></div>
+      <div class="form-group" id="bt-custom-field"><label for="bt-start">تاریخ دلخواه شمسی</label><input id="bt-start" name="start" value="{{ custom_day }}" type="text" dir="ltr" placeholder="۱۴۰۵/۰۳/۱۵" maxlength="10" aria-describedby="bt-date-help"><small id="bt-date-help">یک روز از سال گذشته را به صورت سال/ماه/روز وارد کنید.</small></div>
+      <button class="btn btn-gold" type="submit">محاسبهٔ بازده</button>
+    </form>
+    <div class="nk-market-card nk-backtest-output">
+      {% if backtest %}
+        <h3>{% if backtest.is_today %}ارزش دارایی امروز{% else %}ارزش دارایی در آخرین تاریخ ثبت{% endif %}</h3>
+        <div class="nk-market-value"><strong>{{ backtest.value|num }}</strong> <span>تومان</span></div>
+        <p class="nk-asof">تا {{ backtest.end|jdate }}{% if backtest.demo %} · دادهٔ آزمایشی{% endif %}</p>
+        <dl class="nk-bt-stats">
+          <div><dt>وزن خرید فرضی</dt><dd>{{ backtest.weight|grams }} <small>گرم</small></dd></div>
+          <div><dt>تغییر ارزش</dt><dd><bdi dir="ltr">{% if backtest.gain > 0 %}+{% endif %}{{ backtest.gain|num }}</bdi> <small>تومان</small></dd></div>
+          <div><dt>بازده</dt><dd><bdi dir="ltr">{% if backtest.percent > 0 %}+{% endif %}{{ backtest.percent|fa }}٪</bdi></dd></div>
+        </dl>
+        <figure class="nk-bt-figure"><figcaption>روند ارزش دارایی به تومان</figcaption>
+          <div class="nk-bt-plot"><div class="nk-bt-axis"><span>{{ backtest.high|num }}</span><span>{{ backtest.low|num }}</span></div>
+            <svg class="nk-history-line" viewBox="0 0 400 100" preserveAspectRatio="none" role="img" aria-label="ارزش دارایی از {{ backtest.amount|num }} به {{ backtest.value|num }} تومان رسیده است">
+              <path class="nk-gridline" d="M0 14H400 M0 50H400 M0 86H400"/><polygon class="nk-fill" points="{{ backtest.shape.area }}"/><polyline class="nk-line" points="{{ backtest.shape.line }}"/>
+            </svg>
+          </div>
+          <div class="nk-bt-dates"><bdi>{{ backtest.start|jdate:'date' }}</bdi><bdi>{{ backtest.end|jdate:'date' }}</bdi></div>
+        </figure>
+        <p class="nk-asof">قیمت هر گرم در روز خرید {{ backtest.start_price|toman }} و در آخرین ثبت {{ backtest.end_price|toman }} تومان.</p>
+      {% elif backtest_error %}
+        <p class="nk-bt-message" role="status">{{ backtest_error }}</p>
+      {% else %}
+        <p class="nk-bt-message">با انتخاب مبلغ و تاریخ خرید، وزن طلای خریداری‌شده و تغییر ارزش آن را ببینید.</p>
+      {% endif %}
+    </div>
+  </div>
+  <p class="nk-asof">مبنای محاسبه آخرین نرخ ثبت‌شدهٔ هر روز به وقت تهران است. در این برآورد اجرت، کارمزد، اختلاف قیمت خرید و فروش و مالیات لحاظ نمی‌شود.</p>
+</section>

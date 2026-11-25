@@ -1,0 +1,25 @@
+{% extends "base.html" %}{% load static fa %}
+{% block title %}نتیجه پرداخت | {{ site.shop_name }}{% endblock %}
+{% block content %}
+<section class="section container center" style="max-width:640px">
+  <div class="card card-gold-edge">
+  {% if payment.status == "success" %}
+    <img src="{% static 'img/products/coin.svg' %}" alt="" style="width:120px;margin:0 auto">
+    <h1 style="font-size:1.7rem"><span class="gold-text">پرداخت موفق</span> 🎉</h1>
+    <p>سفارش <b class="ltr">{{ order.code }}</b> ثبت شد. کد رهگیری بانکی: <b class="ltr">{{ payment.ref_id|fa }}</b></p>
+    {% if order.appointment %}<p class="muted">زمان تحویل: {{ order.appointment.start|jdate }}<br>کد تحویل: <b class="ltr">{{ order.appointment.pickup_code|fa }}</b></p>{% endif %}
+    <div class="flex wrap" style="justify-content:center">
+      {% if order.invoice %}<a class="btn btn-gold" href="{{ order.invoice.get_absolute_url }}">مشاهده فاکتور</a>{% endif %}
+      <a class="btn" href="{{ order.get_absolute_url }}">جزئیات سفارش</a>
+    </div>
+  {% elif payment.status == "refund" %}
+    <h1 style="font-size:1.5rem">پرداخت انجام شد اما سفارش منقضی شده بود</h1>
+    <p class="muted">مبلغ پرداختی به حساب شما بازگردانده خواهد شد. کارشناسان ما با شما تماس می‌گیرند. کد رهگیری: <span class="ltr">{{ payment.ref_id|fa }}</span></p>
+  {% else %}
+    <h1 style="font-size:1.5rem">پرداخت ناموفق بود</h1>
+    <p class="muted">اگر مبلغی از حساب شما کسر شده، حداکثر ظرف ۷۲ ساعت توسط بانک بازگردانده می‌شود.</p>
+    {% if order.is_payable %}<a class="btn btn-gold" href="{% url 'payments:review' order.code %}">تلاش مجدد</a>{% else %}<a class="btn" href="{% url 'shop:products' %}">ثبت سفارش جدید</a>{% endif %}
+  {% endif %}
+  </div>
+</section>
+{% endblock %}

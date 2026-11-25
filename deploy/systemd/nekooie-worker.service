@@ -1,0 +1,20 @@
+[Unit]
+Description=Nekooie Gold — Celery worker
+After=network.target redis-server.service postgresql.service
+
+[Service]
+User=nekooie
+Group=nekooie
+WorkingDirectory=/srv/nekooie/app
+EnvironmentFile=/srv/nekooie/app/.env
+ExecStart=/srv/nekooie/venv/bin/celery -A config worker -l info --concurrency=2
+Restart=always
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/srv/nekooie/media /var/log/nekooie
+
+[Install]
+WantedBy=multi-user.target

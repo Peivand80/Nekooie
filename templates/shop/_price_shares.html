@@ -1,0 +1,13 @@
+{% load fa l10n %}
+<figure class="price-shares" data-price-shares {% if not has_total %}hidden{% endif %}>
+  <figcaption>سهم اجزای قیمت از مبلغ کل</figcaption>
+  <svg class="price-shares__bar" viewBox="0 0 1000 12" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+    {% for row in shares %}<rect class="price-part--{{ row.key }}" data-segment="{{ row.key }}" x="{{ row.x|unlocalize }}" y="0" width="{{ row.width|unlocalize }}" height="12"></rect>{% endfor %}
+  </svg>
+  <ul class="price-shares__legend">
+    {% for row in shares %}
+    <li><i class="price-part--{{ row.key }}" aria-hidden="true"></i><span>{{ row.label }}</span>
+      <b data-share="{{ row.key }}">{{ row.percent|fa }}٪</b></li>
+    {% endfor %}
+  </ul>
+</figure>

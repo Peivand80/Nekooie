@@ -1,0 +1,18 @@
+{% extends "base.html" %}{% load static fa %}
+{% block title %}خرید طلای آب‌شده، شمش و سکه | {{ site.shop_name }}{% endblock %}
+{% block content %}
+<section class="section container">
+  <div class="section-head">
+    <span class="eyebrow"><span class="live-dot"></span> قیمت‌ها لحظه‌ای محاسبه می‌شوند</span>
+    <h1 style="margin-top:.8rem">خرید <span class="gold-text">طلا</span></h1>
+    <p class="muted">هر گرم ۱۸ عیار: <b class="num" data-live-price="shop">—</b> تومان</p>
+  </div>
+  <nav class="tabs" aria-label="دسته‌بندی">
+    <a class="tab {% if not current_kind %}active{% endif %}" href="{% url 'shop:products' %}">همه</a>
+    {% for val, label in kinds %}<a class="tab {% if current_kind == val %}active{% endif %}" href="?kind={{ val }}">{{ label }}</a>{% endfor %}
+  </nav>
+  <div class="grid grid-4">
+    {% for p in products %}{% include "partials/product_card.html" %}{% empty %}<p class="empty">محصولی در این دسته موجود نیست.</p>{% endfor %}
+  </div>
+</section>
+{% endblock %}

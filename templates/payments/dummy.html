@@ -1,0 +1,13 @@
+{% extends "base.html" %}{% load fa %}
+{% block content %}
+<section class="section container center" style="max-width:520px">
+  <div class="card">
+    <span class="badge badge-normal">درگاه آزمایشی (فقط حالت توسعه)</span>
+    <h1 style="font-size:1.4rem;margin-top:1rem">پرداخت {{ payment.amount|toman }} تومان</h1>
+    <div class="flex" style="justify-content:center">
+      <a class="btn btn-gold" href="{{ callback }}?Authority={{ payment.authority }}&Status=OK">پرداخت موفق</a>
+      <a class="btn btn-danger" href="{{ callback }}?Authority={{ payment.authority }}&Status=NOK">انصراف</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

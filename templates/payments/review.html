@@ -1,0 +1,33 @@
+{% extends "base.html" %}{% load static shop_prices fa %}
+{% block head %}{{ block.super }}<link rel="stylesheet" href="{% static 'css/price-detail.css' %}">{% endblock %}
+{% block title %}بازبینی و پرداخت | {{ site.shop_name }}{% endblock %}
+{% block content %}
+<section class="section container" style="max-width:760px">
+  <div class="card card-gold-edge">
+    <div class="flex between wrap"><h1 style="font-size:1.5rem;margin:0">پیش‌فاکتور <span class="ltr">{{ order.code }}</span></h1>
+      <span class="badge">⏳ <b class="countdown" data-countdown="{{ order.expires_at.isoformat }}" data-disable="#pay-btn">—</b></span></div>
+    <div class="divider"></div>
+    {% for i in order.items.all %}<p><b>{{ i.title }}</b> — عیار {{ i.ayar|fa }} — {{ i.weight|grams }} گرم{% if i.quantity > 1 %} × {{ i.quantity|fa }}{% endif %}</p>
+      {% include "shop/_assay_passport.html" with passport=i.assay_passport only %}
+    {% endfor %}
+    {% price_share_bar order %}
+      <ul class="breakdown">
+      <li><span class="muted">نرخ هر گرم ۱۸ عیار</span><span class="num">{{ order.gram18_price|toman }}</span></li>
+      <li><span class="muted">ارزش طلا</span><span class="num">{{ order.gold_value|toman }}</span></li>
+      {% if order.wage %}<li><span class="muted">اجرت</span><span class="num">{{ order.wage|toman }}</span></li>{% endif %}
+      {% if order.commission %}<li><span class="muted">حق‌العمل</span><span class="num">{{ order.commission|toman }}</span></li>{% endif %}
+      <li><span class="muted">سود فروشنده</span><span class="num">{{ order.profit|toman }}</span></li>
+      <li><span class="muted">مالیات بر ارزش افزوده</span><span class="num">{{ order.vat|toman }}</span></li>
+      <li class="total"><span>مبلغ قابل پرداخت</span><span class="gold-text num">{{ order.total|toman }} تومان</span></li>
+    </ul>
+    <p class="small muted">{{ order.total|toman_words }}</p>
+    <div class="note small">📍 تحویل: <b>{{ order.appointment.start|jdate:"day" }}</b> ساعت <b>{{ order.appointment.start|jdate:"time" }}</b> — {{ order.appointment.branch.name }} · <a href="{% url 'appointments:choose' order.code %}">تغییر</a></div>
+    <form method="post" action="{% url 'payments:start' order.code %}" style="margin-top:1.2rem">
+      {% csrf_token %}
+      <label class="check"><input type="checkbox" name="accept" value="1" required> <span>با <a href="{% url 'core:terms' %}" target="_blank">شرایط خرید</a> موافقم و می‌دانم طلا فقط حضوری و به خودم با ارائه کارت ملی تحویل داده می‌شود.</span></label>
+      <button class="btn btn-gold btn-block btn-lg" id="pay-btn" type="submit" style="margin-top:1rem"><svg class="icon"><use href="{% static 'img/icons.svg' %}#lock"></use></svg> پرداخت امن از درگاه بانکی</button>
+      <p class="help center">پرداخت در صفحه رسمی شاپرک انجام می‌شود؛ آدرس صفحه را پیش از وارد کردن اطلاعات کارت بررسی کنید.</p>
+    </form>
+  </div>
+</section>
+{% endblock %}

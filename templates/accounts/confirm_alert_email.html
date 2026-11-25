@@ -1,0 +1,9 @@
+{% extends 'base.html' %}
+{% block title %}تأیید ایمیل هشدار قیمت | {{ site.shop_name }}{% endblock %}
+{% block content %}
+<div class="auth-wrap"><form class="card auth-card" method="post">{% csrf_token %}
+  <h1>تأیید ایمیل هشدار قیمت</h1>
+  <p>هشدارهای قیمتی که در حساب خود ثبت می‌کنید به <bdi>{{ user.email }}</bdi> فرستاده می‌شوند.</p>
+  <button type="submit" class="btn btn-gold">تأیید نشانی ایمیل</button>
+</form></div>
+{% endblock %}

@@ -1,0 +1,44 @@
+{% extends "base.html" %}{% load static fa %}
+{% block title %}پیشخوان | {{ site.shop_name }}{% endblock %}
+{% block content %}
+<div class="container dash">
+  {% include "partials/dash_nav.html" %}
+  <div class="stack">
+    <div class="flex between wrap">
+      <h1 style="font-size:1.6rem;margin:0">سلام {{ user.first_name|default:"" }} 👋</h1>
+      <a class="btn btn-gold" href="{% url 'shop:products' %}">+ خرید طلا</a>
+    </div>
+    {% if not user.is_kyc_verified %}
+      <div class="note">
+        {% if user.kyc_status == "pending" %}اطلاعات هویتی شما در حال بررسی است. پس از تایید می‌توانید سفارش ثبت کنید.
+        {% else %}برای خرید طلا، ابتدا <a href="{% url 'accounts:complete_profile' %}">احراز هویت</a> را تکمیل کنید.{% endif %}
+      </div>
+    {% endif %}
+    <div class="grid grid-3">
+      <div class="card stat"><span class="muted small">تعداد سفارش‌ها</span><b>{{ stats.orders|fa }}</b></div>
+      <div class="card stat"><span class="muted small">سفارش‌های پرداخت‌شده</span><b>{{ stats.paid|fa }}</b></div>
+      <div class="card stat"><span class="muted small">مجموع طلای خریداری‌شده</span><b>{{ stats.grams|grams }} <small class="muted">گرم</small></b></div>
+    </div>
+    <div class="card card-gold-edge">
+      <div class="flex between wrap"><h3 style="margin:0">قیمت لحظه‌ای هر گرم ۱۸ عیار</h3><span class="badge" data-live-change="gold18">—</span></div>
+      <div class="big-price num" style="margin-top:.5rem"><span data-live-price="shop">—</span><small>تومان</small></div>
+    </div>
+    {% include "accounts/_price_alerts.html" %}
+    {% if upcoming %}
+    <div class="card">
+      <h3>نوبت‌های تحویل پیش رو</h3>
+      {% for a in upcoming %}
+        <div class="flex between wrap" style="padding:.6rem 0;border-bottom:1px dashed var(--border)">
+          <span><b>{{ a.start|jdate:"day" }}</b> ساعت {{ a.start|jdate:"time" }} — {{ a.branch.name }}</span>
+          <span>کد تحویل: <b class="ltr">{{ a.pickup_code|fa }}</b> · <a href="{{ a.order.get_absolute_url }}">{{ a.order.code }}</a></span>
+        </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+    <div class="card">
+      <div class="flex between"><h3 style="margin:0">آخرین سفارش‌ها</h3><a href="{% url 'shop:my_orders' %}" class="small">همه ←</a></div>
+      {% include "shop/_orders_table.html" %}
+    </div>
+  </div>
+</div>
+{% endblock %}

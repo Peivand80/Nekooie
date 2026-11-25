@@ -1,0 +1,28 @@
+{% load fa %}
+<section class="container nk-markets" aria-labelledby="nk-markets-heading">
+  <header class="nk-market-head">
+    <div><h2 id="nk-markets-heading">بازار در یک نگاه</h2><p>روند قیمت‌های ثبت‌شده در هفت روز اخیر</p></div>
+    <div class="market-tools"><a href="{% url 'pricing:calculator' %}#backtest">شبیه‌ساز بازده</a><a href="{% url 'pricing:prices' %}" class="btn btn-sm btn-ghost">همهٔ نمودارها</a></div>
+  </header>
+  <div class="nk-market-grid">
+    {% for m in markets %}
+      <article class="nk-market-card nk-market-{{ m.symbol }}">
+        <header><h3><a href="{% url 'pricing:prices' %}?symbol={{ m.symbol }}">{{ m.title }}</a></h3>
+          {% if m.shape %}<span class="nk-change {% if m.change < 0 %}nk-negative{% endif %}" title="تغییر بین اولین و آخرین نرخ این بازه"><bdi dir="ltr">{% if m.change > 0 %}+{% endif %}{{ m.change|fa }}٪</bdi></span>{% endif %}
+        </header>
+        {% if m.price %}
+          <div class="nk-market-value"><strong>{{ m.price|toman }}</strong> <span>تومان</span></div>
+          {% if m.shape %}
+          <svg class="nk-history-line" viewBox="0 0 400 100" preserveAspectRatio="none" role="img" aria-label="روند {{ m.title }} از {{ m.start|jdate:'date' }} تا {{ m.end|jdate:'date' }}">
+            <path class="nk-gridline" d="M0 28H400 M0 59H400 M0 90H400"/><polygon class="nk-fill" points="{{ m.shape.area }}"/><polyline class="nk-line" points="{{ m.shape.line }}"/>
+          </svg>
+          {% else %}<p class="nk-market-empty">اولین نرخ ثبت شد. با ثبت نرخ بعدی، نمودار این بازه رسم می‌شود.</p>{% endif %}
+          <footer>{% if m.demo %}دادهٔ آزمایشی · {% endif %}آخرین ثبت {{ m.end|jdate:'date' }}، {{ m.end|jdate:'time' }}</footer>
+        {% else %}
+          <div class="nk-market-value" aria-label="نرخی ثبت نشده">— <span>تومان</span></div>
+          <p class="nk-market-empty">در این بازه هنوز نرخی ثبت نشده است.</p>
+        {% endif %}
+      </article>
+    {% endfor %}
+  </div>
+</section>

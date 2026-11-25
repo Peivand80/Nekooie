@@ -1,0 +1,18 @@
+# /etc/fail2ban/jail.d/nekooie.local
+[sshd]
+enabled = true
+maxretry = 5
+bantime = 1h
+
+[nginx-limit-req]
+enabled  = true
+port     = http,https
+logpath  = /var/log/nginx/nekooie.error.log
+maxretry = 10
+findtime = 10m
+bantime  = 1h
+
+[nginx-botsearch]
+enabled  = true
+port     = http,https
+logpath  = /var/log/nginx/nekooie.access.log

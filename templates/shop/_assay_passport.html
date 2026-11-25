@@ -1,0 +1,16 @@
+{% load fa %}
+{% if passport %}
+<section class="assay-passport" aria-label="شناسنامه ری‌گیری">
+  <h3>شناسنامه و کد انگ{% if item_title %} · {{ item_title }}{% endif %}</h3>
+  {% if passport.code %}
+  <dl class="assay-details">
+    <div><dt>کد انگ</dt><dd><bdi dir="ltr">{{ passport.code }}</bdi></dd></div>
+    <div><dt>آزمایشگاه ری‌گیری</dt><dd>{{ passport.lab }}</dd></div>
+    <div><dt>عیار آزمایشگاهی</dt><dd>{{ passport.fineness|grams }} <small>در هزار</small></dd></div>
+  </dl>
+  <p class="assay-guide">برای استعلام، شماره انگ را به آزمایشگاه درج‌شده اعلام کنید. هنگام تحویل، کد حک‌شده روی قطعه و عیار برگه ری‌گیری را با این مشخصات تطبیق دهید.</p>
+  {% else %}
+  <p class="assay-guide">اطلاعات ری‌گیری این قطعه ثبت نشده است. پیش از خرید یا تحویل، کد انگ و برگه ری‌گیری را از شعبه بخواهید.</p>
+  {% endif %}
+</section>
+{% endif %}

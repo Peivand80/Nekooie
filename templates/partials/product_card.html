@@ -1,0 +1,19 @@
+{% load static fa %}
+<article class="card card-hover product-card reveal">
+  <a class="thumb" href="{{ p.get_absolute_url }}" aria-label="{{ p.title }}">
+    {% if p.image %}<img src="{{ p.image.url }}" alt="{{ p.title }}" loading="lazy">{% else %}<img src="{% static p.placeholder %}" alt="" loading="lazy">{% endif %}
+  </a>
+  <div class="body">
+    <div class="meta">
+      <span class="badge">{{ p.get_kind_display }}</span>
+      <span class="badge">عیار {{ p.ayar|fa }}</span>
+      {% if not p.in_stock %}<span class="badge badge-down">ناموجود</span>{% endif %}
+    </div>
+    <h3><a href="{{ p.get_absolute_url }}" style="color:inherit">{{ p.title }}</a></h3>
+    <p class="muted small">{{ p.short_description }}</p>
+    <div class="flex between">
+      <span class="small muted">{% if p.sold_by_weight %}از {{ p.min_weight|grams }} گرم{% else %}{{ p.fixed_weight|grams }} گرم{% endif %}</span>
+      <a class="btn btn-sm btn-gold" href="{{ p.get_absolute_url }}">خرید</a>
+    </div>
+  </div>
+</article>

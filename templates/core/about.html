@@ -1,0 +1,23 @@
+{% extends "base.html" %}{% load static fa %}
+{% block title %}درباره ما | {{ site.shop_name }}{% endblock %}
+{% block content %}
+<section class="section container" style="max-width:900px">
+  <span class="eyebrow">درباره ما</span>
+  <h1 style="margin-top:1rem">{{ site.shop_name }}؛ <span class="gold-text">اعتماد، از نسلی به نسل دیگر</span></h1>
+  <div class="prose">
+    <p>{{ site.shop_name }} فروشگاه طلای آب‌شده و زیورآلات در {{ site.address }} است. این سایت برای این ساخته شده که مشتریان بتوانند بدون اتلاف وقت، با قیمت لحظه‌ای سفارش دهند و در زمان دلخواه، حضوری تحویل بگیرند.</p>
+    <h2>تعهدات ما</h2>
+    <ul>
+      <li>تحویل فیزیکی طلا به خود خریدار، حداکثر ظرف {{ site.max_delivery_days|fa }} روز پس از خرید</li>
+      <li>صدور فاکتور رسمی با تفکیک ارزش طلا، اجرت، سود و مالیات</li>
+      <li>فروش فقط تا سقف موجودی واقعی فروشگاه</li>
+      <li>حفاظت از اطلاعات شخصی و عدم ارائه آن به اشخاص ثالث</li>
+    </ul>
+  </div>
+  <div class="grid grid-3" style="margin-top:2rem">
+    <div class="card"><h3>پروانه کسب</h3><p class="muted">{{ site.business_license_no|default:"—"|fa }}</p></div>
+    <div class="card"><h3>شماره عضویت اتحادیه</h3><p class="muted">{{ site.union_member_no|default:"—"|fa }}</p></div>
+    <div class="card"><h3>کد اقتصادی</h3><p class="muted">{{ site.economic_code|default:"—"|fa }}</p></div>
+  </div>
+</section>
+{% endblock %}

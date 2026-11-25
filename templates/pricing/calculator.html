@@ -1,0 +1,92 @@
+{% extends "base.html" %}{% load static fa %}
+{% block title %}ماشین‌حساب طلا — قیمت با اجرت، تبدیل مثقال و عیار | {{ site.shop_name }}{% endblock %}
+{% block head %}<link rel="stylesheet" href="{% static 'css/market-history.css' %}">{% endblock %}
+{% block content %}
+<section class="section container" id="calculator">
+  <div class="section-head">
+    <span class="eyebrow"><svg class="icon"><use href="{% static 'img/icons.svg' %}#calc"></use></svg> حساب‌وکتاب دقیق طلا</span>
+    <h1 style="margin-top:.8rem">ماشین‌حساب <span class="gold-text">طلا</span></h1>
+    <p class="muted">نرخ لحظه‌ای هر گرم ۱۸ عیار: <b class="num" id="live-g18">—</b> تومان</p>
+  </div>
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" aria-selected="true" aria-controls="p-price">قیمت طلا و زیورآلات</button>
+    <button class="tab" role="tab" aria-selected="false" aria-controls="p-budget">با این مبلغ چقدر طلا؟</button>
+    <button class="tab" role="tab" aria-selected="false" aria-controls="p-units">تبدیل واحد وزن</button>
+    <button class="tab" role="tab" aria-selected="false" aria-controls="p-ayar">تبدیل عیار</button>
+    <button class="tab" role="tab" aria-selected="false" aria-controls="p-mesghal">مظنه به گرم</button>
+    <button class="tab" role="tab" aria-selected="false" aria-controls="p-currency">تومان و ریال</button>
+  </div>
+
+  <div class="panel grid grid-2" id="p-price">
+    <div class="card">
+      <div class="grid grid-2" style="gap:0 1rem">
+        <div class="form-group"><label for="c-weight">وزن (گرم)</label><input id="c-weight" inputmode="decimal" value="5" dir="ltr"></div>
+        <div class="form-group"><label for="c-ayar">عیار</label><select id="c-ayar"><option value="750" selected>۱۸ عیار (۷۵۰)</option><option value="705">۱۷ عیار (۷۰۵)</option><option value="875">۲۱ عیار (۸۷۵)</option><option value="900">سکه (۹۰۰)</option><option value="916">۲۲ عیار (۹۱۶)</option><option value="995">شمش (۹۹۵)</option><option value="999">۲۴ عیار (۹۹۹)</option></select></div>
+        <div class="form-group"><label for="c-wage">اجرت ساخت (٪)</label><input id="c-wage" inputmode="decimal" value="0" dir="ltr"></div>
+        <div class="form-group"><label for="c-profit">سود فروشنده (٪)</label><input id="c-profit" inputmode="decimal" value="7" dir="ltr"></div>
+        <div class="form-group"><label for="c-vat">مالیات بر ارزش افزوده (٪)</label><input id="c-vat" inputmode="decimal" value="10" dir="ltr"></div>
+        <div class="form-group"><label for="c-price">قیمت دستی هر گرم ۱۸ (تومان)</label><input id="c-price" inputmode="numeric" placeholder="خالی = لحظه‌ای" dir="ltr"></div>
+      </div>
+      <p class="help">فرمول: ارزش طلا + اجرت + سود (روی طلا+اجرت) + مالیات (فقط روی اجرت و سود).</p>
+    </div>
+    <div class="card">
+      <ul class="breakdown">
+        <li><span class="muted">قیمت هر گرم این عیار</span><span class="num" id="r-gp">—</span></li>
+        <li><span class="muted">ارزش طلا</span><span class="num" id="r-gold">—</span></li>
+        <li><span class="muted">اجرت ساخت</span><span class="num" id="r-wage">—</span></li>
+        <li><span class="muted">سود فروشنده</span><span class="num" id="r-profit">—</span></li>
+        <li><span class="muted">مالیات</span><span class="num" id="r-vat">—</span></li>
+      </ul>
+      <div class="calc-result" style="margin-top:1rem"><span class="muted">قیمت نهایی (تومان)</span><div class="value gold-text num" id="r-total">—</div></div>
+    </div>
+  </div>
+
+  <div class="panel grid grid-2" id="p-budget" hidden>
+    <div class="card">
+      <div class="form-group"><label for="b-amount">مبلغ (تومان)</label><input id="b-amount" inputmode="numeric" value="20000000" dir="ltr"></div>
+      <div class="grid grid-2" style="gap:0 1rem">
+        <div class="form-group"><label for="b-ayar">عیار</label><select id="b-ayar"><option value="750">۱۸ عیار</option><option value="995">شمش ۹۹۵</option><option value="999">۲۴ عیار</option></select></div>
+        <div class="form-group"><label for="b-wage">اجرت (٪)</label><input id="b-wage" inputmode="decimal" value="0" dir="ltr"></div>
+      </div>
+      <p class="help">سود و مالیات از تب اول گرفته می‌شود.</p>
+    </div>
+    <div class="card"><div class="calc-result"><span class="muted">وزن قابل خرید</span><div class="value gold-text num"><span id="rb-weight">—</span> <small>گرم</small></div><p class="muted">معادل <b id="rb-mesghal">—</b> مثقال</p></div></div>
+  </div>
+
+  <div class="panel grid grid-2" id="p-units" hidden>
+    <div class="card">
+      <div class="form-group"><label for="u-value">مقدار</label><input id="u-value" inputmode="decimal" value="1" dir="ltr"></div>
+      <div class="form-group"><label for="u-from">از واحد</label><select id="u-from"><option value="mesghal">مثقال</option><option value="gram">گرم</option><option value="soot">سوت</option><option value="nokhod">نخود</option><option value="ounce">انس (تروی)</option><option value="kilogram">کیلوگرم</option></select></div>
+    </div>
+    <div class="card"><ul class="breakdown">
+      <li><span>گرم</span><b class="num" data-unit-out="gram">—</b></li><li><span>مثقال</span><b class="num" data-unit-out="mesghal">—</b></li>
+      <li><span>سوت</span><b class="num" data-unit-out="soot">—</b></li><li><span>نخود</span><b class="num" data-unit-out="nokhod">—</b></li>
+      <li><span>انس</span><b class="num" data-unit-out="ounce">—</b></li></ul>
+      <p class="help">هر مثقال = ۴٫۶۰۸۳ گرم · هر گرم = ۱۰۰۰ سوت · هر مثقال = ۲۴ نخود · هر انس = ۳۱٫۱۰۳۵ گرم</p></div>
+  </div>
+
+  <div class="panel grid grid-2" id="p-ayar" hidden>
+    <div class="card">
+      <div class="form-group"><label for="a-weight">وزن (گرم)</label><input id="a-weight" inputmode="decimal" value="10" dir="ltr"></div>
+      <div class="grid grid-2" style="gap:0 1rem">
+        <div class="form-group"><label for="a-from">از عیار</label><select id="a-from"><option value="999">۲۴ (۹۹۹)</option><option value="900">۲۱٫۶ (۹۰۰)</option><option value="750" selected>۱۸ (۷۵۰)</option><option value="705">۱۷ (۷۰۵)</option></select></div>
+        <div class="form-group"><label for="a-to">به عیار</label><select id="a-to"><option value="999">۲۴ (۹۹۹)</option><option value="750">۱۸ (۷۵۰)</option><option value="705" selected>۱۷ (۷۰۵)</option></select></div>
+      </div>
+    </div>
+    <div class="card"><div class="calc-result"><span class="muted">وزن معادل</span><div class="value gold-text num"><span id="ra-weight">—</span> <small>گرم</small></div><p class="muted">طلای خالص: <b id="ra-pure">—</b> گرم</p></div></div>
+  </div>
+
+  <div class="panel grid grid-2" id="p-mesghal" hidden>
+    <div class="card"><div class="form-group"><label for="m-price">مظنه یک مثقال (تومان)</label><input id="m-price" inputmode="numeric" dir="ltr"></div>
+      <p class="help">قیمت هر گرم ۱۸ عیار = مظنه ÷ ۴٫۳۳۱۸</p></div>
+    <div class="card"><ul class="breakdown"><li><span>هر گرم ۱۸ عیار</span><b class="num" id="rm-gram18">—</b></li><li><span>هر گرم ۲۴ عیار</span><b class="num" id="rm-gram24">—</b></li></ul></div>
+  </div>
+
+  <div class="panel grid grid-2" id="p-currency" hidden>
+    <div class="card"><div class="form-group"><label for="t-amount">مبلغ (تومان)</label><input id="t-amount" inputmode="numeric" value="1000000" dir="ltr"></div></div>
+    <div class="card"><ul class="breakdown"><li><span>ریال</span><b class="num" id="rt-rial">—</b></li></ul><p class="muted" id="rt-words"></p></div>
+  </div>
+</section>
+{% include "pricing/_backtester.html" %}
+{% endblock %}
+{% block scripts %}<script src="{% static 'js/calculator.js' %}"></script><script src="{% static 'js/backtester.js' %}"></script>{% endblock %}

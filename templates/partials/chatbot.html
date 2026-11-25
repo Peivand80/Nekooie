@@ -1,0 +1,19 @@
+{% load static %}
+<button class="chat-fab no-print" id="chat-fab" type="button" aria-label="گفتگو با دستیار طلایار" aria-expanded="false" aria-controls="chat-panel">
+  <svg class="icon"><use href="{% static 'img/icons.svg' %}#chat"></use></svg>
+</button>
+<section class="card chat-panel no-print" id="chat-panel" hidden aria-label="دستیار هوشمند طلایار">
+  <div class="chat-head">
+    <div class="avatar">ط</div>
+    <div style="flex:1"><b>طلایار</b><div class="small muted"><span class="live-dot"></span> دستیار هوشمند نکویی</div></div>
+    <button class="icon-btn" id="chat-close" type="button" aria-label="بستن"><svg class="icon"><use href="{% static 'img/icons.svg' %}#close"></use></svg></button>
+  </div>
+  <div class="chat-body" id="chat-body" aria-live="polite"></div>
+  <div class="chat-suggest chips" id="chat-suggest"></div>
+  <form class="chat-form" id="chat-form" autocomplete="off">
+    {% csrf_token %}
+    <label for="chat-input" class="sr-only">پیام</label>
+    <input id="chat-input" type="text" maxlength="500" placeholder="مثلاً: ۳ گرم طلا چند؟">
+    <button class="btn btn-gold btn-sm" type="submit" aria-label="ارسال"><svg class="icon"><use href="{% static 'img/icons.svg' %}#send"></use></svg></button>
+  </form>
+</section>

@@ -1,0 +1,92 @@
+{% extends "base.html" %}{% load static shop_prices fa l10n %}
+{% block head %}{{ block.super }}<link rel="stylesheet" href="{% static 'css/price-detail.css' %}">{% endblock %}
+{% block title %}{{ product.title }} | {{ site.shop_name }}{% endblock %}
+{% block meta_description %}{{ product.short_description|default:product.title }}{% endblock %}
+{% block content %}
+<section class="section container">
+  <div class="detail-grid">
+    <div class="stack">
+      <div class="gallery-main">
+        {% if product.image %}<img src="{{ product.image.url }}" alt="{{ product.title }}">{% else %}<img src="{% static product.placeholder %}" alt="">{% endif %}
+      </div>
+      {% if product.images.exists %}
+      <div class="grid grid-4">{% for im in product.images.all %}<img src="{{ im.image.url }}" alt="{{ im.alt }}" class="card" style="padding:.3rem" loading="lazy">{% endfor %}</div>
+      {% endif %}
+      <div class="card">
+        <h3>مشخصات</h3>
+        <table><tbody>
+          <tr><th>نوع</th><td>{{ product.get_kind_display }}</td></tr>
+          <tr><th>عیار مبنای قیمت</th><td>{{ product.ayar|fa }} ({{ product.karat|fa }} عیار)</td></tr>
+          {% if product.sold_by_weight %}
+          <tr><th>محدوده وزن سفارش</th><td>{{ product.min_weight|grams }} تا {{ product.max_weight|grams }} گرم</td></tr>
+          {% else %}<tr><th>وزن</th><td>{{ product.fixed_weight|grams }} گرم</td></tr>{% endif %}
+          <tr><th>اجرت ساخت</th><td>{% if product.wage_percent %}{{ product.wage_percent|grams }}٪{% else %}ندارد{% endif %}</td></tr>
+          {% if product.commission_percent %}<tr><th>حق‌العمل</th><td>{{ product.commission_percent|grams }}٪</td></tr>{% endif %}
+        </tbody></table>
+      </div>
+      {% include "shop/_assay_passport.html" with passport=product.assay_passport only %}
+      {% if product.description %}<div class="card prose">{{ product.description|linebreaks }}</div>{% endif %}
+    </div>
+
+    <div class="card card-gold-edge" id="order-box" data-product="{{ product.pk }}" data-quote-url="{% url 'shop:api_quote' %}" data-by-weight="{{ product.sold_by_weight|yesno:'1,0' }}" style="position:sticky;top:95px">
+      <span class="badge">{{ product.get_kind_display }}</span>
+      <h1 style="font-size:1.6rem;margin-top:.6rem">{{ product.title }}</h1>
+      <p class="muted small">{{ product.short_description }}</p>
+
+      <form method="post" action="{% url 'shop:order_create' %}">
+        {% csrf_token %}
+        <input type="hidden" name="product" value="{{ product.pk }}">
+        <input type="hidden" name="weight" id="h-weight" value="{{ product.min_weight|unlocalize }}">
+        {% if product.sold_by_weight %}
+          <div class="segmented" role="group" style="margin:.6rem 0 1rem">
+            <button type="button" class="active" data-mode="weight">بر اساس وزن</button>
+            <button type="button" data-mode="budget">بر اساس مبلغ</button>
+          </div>
+          <div id="mode-weight">
+            <label for="o-weight">وزن (گرم)</label>
+            <div class="input-suffix"><input id="o-weight" type="text" inputmode="decimal" value="{{ product.min_weight|grams }}" class="num" dir="ltr"><span>گرم</span></div>
+            <input id="o-range" class="range" type="range" min="{{ product.min_weight|unlocalize }}" max="{{ product.max_weight|unlocalize }}" step="{{ product.weight_step|unlocalize }}" value="{{ product.min_weight|unlocalize }}" aria-label="انتخاب وزن">
+            <div class="chips">
+              <button type="button" class="chip" data-quick="1">۱ گرم</button><button type="button" class="chip" data-quick="2.5">۲٫۵ گرم</button>
+              <button type="button" class="chip" data-quick="5">۵ گرم</button><button type="button" class="chip" data-quick="10">۱۰ گرم</button>
+            </div>
+          </div>
+          <div id="mode-budget" hidden>
+            <label for="o-budget">مبلغ مورد نظر (تومان)</label>
+            <div class="input-suffix"><input id="o-budget" type="text" inputmode="numeric" placeholder="مثلاً ۲۰۰۰۰۰۰۰" class="num" dir="ltr"><span>تومان</span></div>
+            <p class="help" id="o-budget-words"></p>
+          </div>
+        {% else %}
+          <label for="o-qty">تعداد</label>
+          <input id="o-qty" name="qty" type="number" min="1" max="20" value="1" inputmode="numeric">
+        {% endif %}
+
+        <ul class="breakdown" style="margin-top:1.2rem">
+          <li><span class="muted">وزن کل</span><span><b class="num" id="q-weight">—</b> گرم</span></li>
+          <li><span class="muted">قیمت هر گرم (عیار {{ product.ayar|fa }})</span><span class="num" id="q-gp">—</span></li>
+          <li><span class="muted">ارزش طلا</span><span class="num" id="q-gold">—</span></li>
+          <li><span class="muted">اجرت</span><span class="num" id="q-wage">—</span></li>
+          <li><span class="muted">حق‌العمل</span><span class="num" id="q-commission">—</span></li>
+          <li><span class="muted">سود فروشنده</span><span class="num" id="q-profit">—</span></li>
+          <li><span class="muted">مالیات ارزش افزوده</span><span class="num" id="q-vat">—</span></li>
+          <li class="total"><span>مبلغ قابل پرداخت</span><span><span class="gold-text num" id="q-total">—</span> <small class="muted">تومان</small></span></li>
+        </ul>
+        {% price_share_bar %}
+        <p role="status" class="alert alert-error small" id="o-error" hidden></p>
+        <div class="form-group"><label for="o-note">توضیح (اختیاری)</label><input id="o-note" name="note" type="text" maxlength="300"></div>
+        {% if not checkout_available %}
+          <p class="note small">ویترین فروشگاه فعال است. ثبت خرید آنلاین پس از راه‌اندازی درگاه در دسترس خواهد بود.</p>
+          <button id="o-submit" hidden type="button"></button>
+        {% elif user.is_authenticated %}
+          <button class="btn btn-gold btn-block btn-lg" id="o-submit" type="submit" disabled>ثبت سفارش و قفل قیمت</button>
+        {% else %}
+          <a class="btn btn-gold btn-block btn-lg" href="{% url 'accounts:login' %}?next={{ request.path|urlencode }}">برای خرید وارد شوید</a>
+          <button id="o-submit" hidden type="button"></button>
+        {% endif %}
+        {% if checkout_available %}<p class="help center">پس از ثبت، قیمت به مدت {{ site.price_lock_seconds|fa }} ثانیه برای شما ثابت می‌ماند.</p>{% endif %}
+      </form>
+    </div>
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}<script src="{% static 'js/order.js' %}"></script>{% endblock %}

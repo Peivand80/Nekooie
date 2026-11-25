@@ -1,0 +1,14 @@
+{% extends "base.html" %}{% load fa static %}
+{% block title %}اعتماد و اصالت | {{ site.shop_name }}{% endblock %}
+{% block content %}<section class="container trust-page">
+<header class="trust-title"><p class="heroline"><span></span> طلای نکویی</p><h1>اعتماد و اصالت</h1><p class="muted">مدارک فروشگاه، نشانی شعبه و مراحل تحویل سفارش</p></header>
+<div class="trust-columns"><section class="card"><h2>مدارک فروشگاه</h2>
+{% if site.business_license_no %}<p>شماره پروانه کسب <b class="num">{{ site.business_license_no|fa }}</b></p>{% endif %}
+{% if site.union_member_no %}<p>شماره عضویت اتحادیه <b class="num">{{ site.union_member_no|fa }}</b></p>{% endif %}
+{% if site.license_image %}<a class="trust-photo license" href="{{ site.license_image.url }}" target="_blank" rel="noopener"><img src="{{ site.license_image.url }}" alt="نمایش تصویر کامل پروانه کسب فروشگاه نکویی" loading="lazy"></a>{% else %}<p class="muted">تصویر پروانه کسب هنوز در سایت منتشر نشده است.</p>{% endif %}
+{% if site.enamad_html %}<div class="trust-badges">{{ site.enamad_html|safe }}</div>{% endif %}
+</section><section class="card"><h2>شعبه و مسیر مراجعه</h2>{% for branch in branches %}<div class="trust-branch"><h3>{{ branch.name }}</h3><p>{{ branch.address }}</p>{% if branch.phone %}<a href="tel:{{ branch.phone }}">{{ branch.phone|fa }}</a>{% endif %}{% if branch.directions_url %}<a class="btn btn-sm" href="{{ branch.directions_url }}" target="_blank" rel="noopener">مسیریابی تا شعبه</a>{% endif %}</div>{% empty %}<p>{{ site.address }}</p>{% endfor %}</section></div>
+{% for branch in branches %}{% if branch.photos.all %}<section class="trust-gallery"><h2>تصاویر {{ branch.name }}</h2><div class="photo-grid">{% for photo in branch.photos.all %}<figure><a href="{{ photo.image.url }}" target="_blank" rel="noopener"><img src="{{ photo.image.url }}" alt="{{ photo.caption }}" loading="lazy"></a><figcaption>{{ photo.caption }}</figcaption></figure>{% endfor %}</div></section>{% endif %}{% endfor %}
+<section class="card trust-delivery"><h2>بسته‌بندی و تحویل حضوری</h2>{% if site.packing_details %}<p>{{ site.packing_details|linebreaksbr }}</p>{% endif %}
+<ol><li><b>پیش از مراجعه</b><span>پس از پرداخت، زمان و شعبهٔ تحویل را در حساب کاربری انتخاب کنید.</span></li><li><b>روی میز تحویل</b><span>شرح کالا، وزن و عیار را با فاکتور تطبیق دهید. برای طلای آب‌شده، کد انگ روی قطعه را هم بررسی کنید.</span></li><li><b>ثبت تحویل</b><span>کارت ملی و کد تحویل شش‌رقمی سفارش را هنگام دریافت کالا به مسئول شعبه ارائه کنید.</span></li></ol>
+</section></section>{% endblock %}

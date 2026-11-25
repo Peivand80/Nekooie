@@ -1,0 +1,15 @@
+{% load static %}
+{% with p=request.path %}
+<aside class="card side-nav">
+  <div class="user"><b>{{ user.get_full_name|default:user.mobile }}</b>
+    <div class="small">{% if user.is_kyc_verified %}<span class="badge badge-up">احراز شده ✓</span>{% else %}<a class="badge badge-down" href="{% url 'accounts:complete_profile' %}">{{ user.get_kyc_status_display }}</a>{% endif %}</div>
+  </div>
+  <a href="{% url 'accounts:dashboard' %}" class="{% if p == '/account/' %}active{% endif %}"><svg class="icon"><use href="{% static 'img/icons.svg' %}#home"></use></svg> پیشخوان</a>
+  <a href="{% url 'shop:my_orders' %}" class="{% if '/shop/orders' in p %}active{% endif %}"><svg class="icon"><use href="{% static 'img/icons.svg' %}#list"></use></svg> سفارش‌ها</a>
+  <a href="{% url 'invoices:list' %}" class="{% if '/invoice/' in p %}active{% endif %}"><svg class="icon"><use href="{% static 'img/icons.svg' %}#invoice"></use></svg> فاکتورها</a>
+  <a href="{% url 'shop:products' %}"><svg class="icon"><use href="{% static 'img/icons.svg' %}#gold"></use></svg> خرید جدید</a>
+  <a href="{% url 'accounts:profile' %}" class="{% if 'profile' in p %}active{% endif %}"><svg class="icon"><use href="{% static 'img/icons.svg' %}#user"></use></svg> پروفایل و حریم خصوصی</a>
+  {% if user.is_staff %}<a href="{% url 'appointments:desk' %}"><svg class="icon"><use href="{% static 'img/icons.svg' %}#store"></use></svg> میز تحویل شعبه</a>{% endif %}
+  <form method="post" action="{% url 'accounts:logout' %}">{% csrf_token %}<button class="btn btn-ghost btn-block" type="submit" style="justify-content:flex-start;border:0"><svg class="icon"><use href="{% static 'img/icons.svg' %}#logout"></use></svg> خروج</button></form>
+</aside>
+{% endwith %}

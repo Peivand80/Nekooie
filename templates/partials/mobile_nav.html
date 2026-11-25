@@ -1,0 +1,9 @@
+{% load static %}
+<nav class="mobile-dock no-print" aria-label="دسترسی سریع موبایل">
+{% with p=request.path %}
+<a href="{% url 'core:home' %}" {% if p == '/' %}aria-current="page"{% endif %}><svg class="icon"><use href="{% static 'img/icons.svg' %}#home"></use></svg>خانه</a>
+<a href="{% url 'shop:products' %}" {% if '/shop/' in p %}aria-current="page"{% endif %}><svg class="icon"><use href="{% static 'img/icons.svg' %}#gold"></use></svg>ویترین</a>
+<a href="{% url 'pricing:prices' %}" {% if p == '/prices/' %}aria-current="page"{% endif %}><svg class="icon"><use href="{% static 'img/icons.svg' %}#chart"></use></svg>بازار</a>
+<a href="{% url 'pricing:calculator' %}" {% if 'calculator' in p %}aria-current="page"{% endif %}><svg class="icon"><use href="{% static 'img/icons.svg' %}#calc"></use></svg>ماشین‌حساب</a>
+<a href="{% url 'accounts:dashboard' %}" {% if '/account/' in p %}aria-current="page"{% endif %}><svg class="icon"><use href="{% static 'img/icons.svg' %}#user"></use></svg>حساب من</a>
+{% endwith %}</nav>

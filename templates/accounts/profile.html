@@ -1,0 +1,34 @@
+{% extends "base.html" %}{% load fa %}
+{% block title %}پروفایل | {{ site.shop_name }}{% endblock %}
+{% block content %}
+<div class="container dash">
+  {% include "partials/dash_nav.html" %}
+  <div class="stack">
+    <div class="card">
+      <h3>اطلاعات هویتی</h3>
+      <table><tbody>
+        <tr><th>نام و نام خانوادگی</th><td>{{ user.get_full_name|default:"—" }}</td></tr>
+        <tr><th>موبایل</th><td class="ltr">{{ user.mobile|fa }}</td></tr>
+        <tr><th>کد ملی</th><td class="ltr">{{ user.masked_national_code|fa }}</td></tr>
+        <tr><th>وضعیت احراز</th><td>{{ user.get_kyc_status_display }}</td></tr>
+      </tbody></table>
+      <p class="help">برای تغییر اطلاعات هویتیِ تاییدشده، با پشتیبانی تماس بگیرید.</p>
+    </div>
+    <form method="post" class="card">
+      {% csrf_token %}
+      <h3>تنظیمات ارتباطی</h3>
+      <div class="form-group">{{ form.email.label_tag }}{{ form.email }}{{ form.email.errors }}</div>
+      <div class="form-group"><label class="check">{{ form.marketing_opt_in }} <span>دریافت پیامک‌های تبلیغاتی و اخبار</span></label></div>
+      <button class="btn btn-gold" type="submit">ذخیره</button>
+    </form>
+    <div class="card">
+      <h3>حریم خصوصی و داده‌های من</h3>
+      <p class="muted small">می‌توانید نسخه‌ای از همه اطلاعات خود را دریافت کنید یا حساب کاربری خود را غیرفعال کنید.</p>
+      <div class="flex wrap">
+        <a class="btn" href="{% url 'accounts:export' %}">دانلود اطلاعات من (JSON)</a>
+        <form method="post" action="{% url 'accounts:deactivate' %}" data-confirm="آیا از غیرفعال‌سازی حساب مطمئن هستید؟">{% csrf_token %}<button class="btn btn-danger" type="submit">غیرفعال‌سازی حساب</button></form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,69 @@
+name: Build and publish the Django container
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  container:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: nekooie
+          POSTGRES_USER: nekooie_ci
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports: ["127.0.0.1:5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U nekooie_ci -d nekooie"
+          --health-interval 5s --health-timeout 5s --health-retries 12
+      redis:
+        image: redis:7-alpine
+        ports: ["127.0.0.1:6379:6379"]
+        options: >-
+          --health-cmd "redis-cli ping" --health-interval 5s
+          --health-timeout 5s --health-retries 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Build image from the Dockerfile
+        run: |
+          set -eu
+          image="ghcr.io/${GITHUB_REPOSITORY,,}:${GITHUB_SHA}"
+          docker build --platform linux/amd64 --label "org.opencontainers.image.source=${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}" -t "$image" .
+          echo "RELEASE_IMAGE=$image" >> "$GITHUB_ENV"
+      - name: Check first-launch configuration with PostgreSQL and Redis
+        env:
+          POSTGRES_USER: nekooie_ci
+          POSTGRES_HOST: 127.0.0.1
+          ALLOWED_HOSTS: localhost
+          CSRF_TRUSTED_ORIGINS: https://localhost
+          SITE_URL: https://localhost
+          SMS_PROVIDER: disabled
+          PAYMENT_GATEWAY: disabled
+        run: |
+          set -eu
+          docker run --rm --network host -e POSTGRES_USER -e POSTGRES_HOST -e ALLOWED_HOSTS -e CSRF_TRUSTED_ORIGINS -e SITE_URL -e SMS_PROVIDER -e PAYMENT_GATEWAY "$RELEASE_IMAGE" sh -ec '
+            export SECRET_KEY="$(python -c "import secrets; print(secrets.token_urlsafe(64))")"
+            export HASH_PEPPER="$(python -c "import secrets; print(secrets.token_urlsafe(32))")"
+            export FIELD_ENCRYPTION_KEY="$(python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())")"
+            python manage.py check --deploy
+            python manage.py migrate --noinput
+            python manage.py makemigrations --check --dry-run
+            python manage.py seed_demo
+            python manage.py setup_roles
+            python manage.py shell -c "from django.test import Client; from django.templatetags.static import static; c=Client(HTTP_HOST=\"localhost\"); assert all(c.get(path, secure=True).status_code == 200 for path in [\"/healthz/\", \"/\", \"/account/login/\", static(\"css/main.css\")]); assert c.post(\"/account/login/\", secure=True).status_code == 503"
+          '
+      - name: Publish the verified image
+        env:
+          REGISTRY_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -eu
+          printf '%s' "$REGISTRY_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker push "$RELEASE_IMAGE"
+          printf 'Container image for Arvan: `%s`\n' "$RELEASE_IMAGE" >> "$GITHUB_STEP_SUMMARY"

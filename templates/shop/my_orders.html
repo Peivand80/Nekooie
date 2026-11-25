@@ -1,0 +1,18 @@
+{% extends "base.html" %}{% load fa %}
+{% block title %}سفارش‌های من | {{ site.shop_name }}{% endblock %}
+{% block content %}
+<div class="container dash">
+  {% include "partials/dash_nav.html" %}
+  <div class="card">
+    <h1 style="font-size:1.5rem">سفارش‌های من</h1>
+    {% with orders=page.object_list %}{% include "shop/_orders_table.html" %}{% endwith %}
+    {% if page.has_other_pages %}
+    <nav class="pagination">
+      {% if page.has_previous %}<a class="btn btn-sm" href="?page={{ page.previous_page_number }}">قبلی</a>{% endif %}
+      <span class="btn btn-sm btn-ghost">صفحه {{ page.number|fa }} از {{ page.paginator.num_pages|fa }}</span>
+      {% if page.has_next %}<a class="btn btn-sm" href="?page={{ page.next_page_number }}">بعدی</a>{% endif %}
+    </nav>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

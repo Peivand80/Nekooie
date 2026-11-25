@@ -1,0 +1,10 @@
+{% extends "base.html" %}{% load static %}
+{% block title %}صفحه پیدا نشد{% endblock %}
+{% block content %}
+<section class="section container center">
+  <img src="{% static 'img/products/coin.svg' %}" alt="" style="width:160px;margin:0 auto 1rem">
+  <h1><span class="gold-text">۴۰۴</span></h1>
+  <p class="muted">صفحه‌ای که دنبالش بودید پیدا نشد.</p>
+  <a class="btn btn-gold" href="{% url 'core:home' %}">بازگشت به صفحه اصلی</a>
+</section>
+{% endblock %}

@@ -1,0 +1,15 @@
+{% extends "base.html" %}{% load static %}
+{% block title %}ورود / ثبت‌نام | {{ site.shop_name }}{% endblock %}
+{% block content %}
+<div class="auth-wrap">
+  <form method="post" class="card card-gold-edge auth-card" novalidate>
+    {% csrf_token %}
+    <img class="brand-mark" src="{% static 'img/logo.svg' %}" alt="">
+    <h1 class="center" style="font-size:1.6rem">ورود یا ثبت‌نام</h1>
+    <p class="center muted small">شماره موبایلی که <b>به نام خودتان</b> است را وارد کنید؛ کد تایید برایتان پیامک می‌شود.</p>
+    <div class="form-group">{{ form.mobile.label_tag }}{{ form.mobile }}{{ form.mobile.errors }}</div>
+    <button class="btn btn-gold btn-block btn-lg" type="submit">دریافت کد تایید</button>
+    <p class="small muted center" style="margin-top:1rem">ورود شما به معنی پذیرش <a href="{% url 'core:terms' %}">قوانین</a> و <a href="{% url 'core:privacy' %}">سیاست حریم خصوصی</a> است.</p>
+  </form>
+</div>
+{% endblock %}

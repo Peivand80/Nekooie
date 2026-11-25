@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 160"><defs>
+<linearGradient id="t" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff6c4"/><stop offset=".5" stop-color="#f2c94c"/><stop offset="1" stop-color="#b8820f"/></linearGradient>
+<linearGradient id="f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e2ad2e"/><stop offset="1" stop-color="#8a5c08"/></linearGradient></defs>
+<ellipse cx="100" cy="138" rx="80" ry="9" fill="#000" opacity=".25"/>
+<path d="M45 50 L155 50 L180 90 L20 90 Z" fill="url(#t)"/>
+<rect x="20" y="90" width="160" height="40" fill="url(#f)"/>
+<text x="100" y="78" text-anchor="middle" font-family="Vazirmatn,Tahoma" font-weight="900" font-size="15" fill="#6e4a08" fill-opacity=".75">FINE GOLD 999.9</text>
+<text x="100" y="117" text-anchor="middle" font-family="Vazirmatn,Tahoma" font-weight="800" font-size="16" fill="#fff3b0" fill-opacity=".6">۱ گرم</text>
+</svg>

@@ -1,0 +1,24 @@
+{% extends "base.html" %}{% load static fa %}
+{% block title %}مجله طلا | {{ site.shop_name }}{% endblock %}
+{% block content %}
+<section class="section container">
+  <div class="section-head"><h1>مجله <span class="gold-text">طلا</span></h1><p class="muted">راهنمای خرید، تحلیل بازار و دانستنی‌های طلا</p></div>
+  <form class="flex wrap" method="get" style="margin-bottom:1.5rem">
+    <input type="search" name="q" value="{{ q }}" placeholder="جستجو در مطالب…" style="max-width:320px">
+    <nav class="tabs" style="margin:0"><a class="tab {% if not cat %}active{% endif %}" href="{% url 'blog:list' %}">همه</a>{% for c in categories %}<a class="tab {% if cat == c.slug %}active{% endif %}" href="?cat={{ c.slug }}">{{ c.title }}</a>{% endfor %}</nav>
+  </form>
+  <div class="grid grid-3">
+    {% for post in page %}
+      <a class="card card-hover post-card reveal" href="{{ post.get_absolute_url }}" style="color:inherit">
+        {% if post.cover %}<img class="cover" src="{{ post.cover.url }}" alt="" loading="lazy">{% else %}<div class="cover-ph"><img src="{% static 'img/logo.svg' %}" alt="" style="width:70px"></div>{% endif %}
+        <div class="body">{% if post.category %}<span class="badge">{{ post.category }}</span>{% endif %}<h3 style="margin-top:.5rem">{{ post.title }}</h3><p class="muted small">{{ post.excerpt }}</p>
+          <span class="small muted">{{ post.published_at|jdate:"date" }} · {{ post.views|fa }} بازدید{% if post.video or post.aparat_url %} · 🎬 ویدیو{% endif %}</span></div>
+      </a>
+    {% empty %}<p class="empty">مطلبی یافت نشد.</p>{% endfor %}
+  </div>
+  {% if page.has_other_pages %}<nav class="pagination">
+    {% if page.has_previous %}<a class="btn btn-sm" href="?page={{ page.previous_page_number }}&q={{ q|urlencode }}&cat={{ cat|default:'' }}">قبلی</a>{% endif %}
+    {% if page.has_next %}<a class="btn btn-sm" href="?page={{ page.next_page_number }}&q={{ q|urlencode }}&cat={{ cat|default:'' }}">بعدی</a>{% endif %}
+  </nav>{% endif %}
+</section>
+{% endblock %}

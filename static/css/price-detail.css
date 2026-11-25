@@ -1,0 +1,29 @@
+.assay-passport,
+.price-shares {
+  margin: 1rem 0;
+  padding: 1rem 1.15rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm, 12px);
+  background: var(--surface);
+  break-inside: avoid;
+}
+.assay-passport h3,
+.price-shares figcaption { margin: 0 0 .7rem; font-size: 1rem; font-weight: 750; }
+.assay-details { display: flex; flex-wrap: wrap; gap: .75rem 2rem; margin: 0; }
+.assay-details dt, .assay-guide { color: var(--text-2); font-size: .875rem; }
+.assay-details dd { margin: 0; font-weight: 700; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.assay-guide { margin: .7rem 0 0; }
+.price-shares__bar { display: block; width: 100%; height: .8rem; border-radius: 2rem; overflow: hidden; }
+.price-shares__legend { margin: .95rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: .5rem 1rem; list-style: none; }
+.price-shares__legend li { display: inline-flex; align-items: center; gap: .35rem; font-size: .875rem; }
+.price-shares__legend b { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.price-shares__legend i { display: inline-block; width: .65rem; height: .65rem; border-radius: 50%; flex: none; }
+.price-part--gold_value { --part-color: #d1aa54; }
+.price-part--wage { --part-color: #75a49e; }
+.price-part--commission { --part-color: #bc8ab6; }
+.price-part--profit { --part-color: #8c9ec0; }
+.price-part--vat { --part-color: #d58067; }
+.price-shares [class^="price-part--"] { fill: var(--part-color); background-color: var(--part-color); }
+@media print {
+  .price-shares__legend i, .price-shares__bar { print-color-adjust: exact; }
+}

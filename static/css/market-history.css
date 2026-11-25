@@ -1,0 +1,48 @@
+.nk-markets, .nk-backtest { padding-block: clamp(2.25rem,5vw,4.5rem); }
+.nk-market-head { display:flex; gap:1rem; align-items:center; justify-content:space-between; margin-bottom:1.45rem; }
+.nk-market-head h2 { margin:0; }
+.nk-market-head p, .nk-asof { color:var(--text-2); margin:.4rem 0 0; }
+.nk-market-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:1rem; }
+.nk-market-card { --chart-ink:#d5a745; background:var(--bg-2); border:1px solid var(--border); border-radius:var(--radius); padding:clamp(1rem,2vw,1.65rem); min-width:0; }
+.nk-market-mesghal { --chart-ink:#60b5a0; }
+.nk-market-coin_emami { --chart-ink:#b095d8; }
+[data-theme="light"] .nk-market-card { --chart-ink:#9b6c14; }
+[data-theme="light"] .nk-market-mesghal { --chart-ink:#258975; }
+[data-theme="light"] .nk-market-coin_emami { --chart-ink:#8664ac; }
+.nk-market-card header { display:flex; align-items:baseline; justify-content:space-between; flex-wrap:wrap; gap:.5rem; }
+.nk-market-card h3 { font-size:1.05rem; margin:0; }
+.nk-market-card h3 a { color:var(--text); }
+.nk-market-card h3 a:hover { text-decoration:underline; }
+.nk-market-value { margin-top:.6rem; color:var(--text-2); font-size:.94rem; }
+.nk-market-value strong { color:var(--text); font-size:clamp(1.35rem,2.4vw,2.1rem); font-weight:750; }
+.nk-market-value, .nk-change, .nk-bt-stats dd, .nk-asof, .nk-bt-figure { font-variant-numeric:tabular-nums; }
+.nk-change { font-size:.875rem; color:var(--text-2); border:1px solid var(--border); border-radius:999px; padding:.1rem .5rem; }
+.nk-market-card footer { font-size:.875rem; color:var(--text-2); padding:0; background:none; margin:0; border:0; }
+.nk-history-line { width:100%; height:4.75rem; display:block; margin:.65rem 0; overflow:visible; color:var(--chart-ink); }
+.nk-line { stroke:currentColor; fill:none; stroke-width:2; vector-effect:non-scaling-stroke; stroke-linejoin:round; }
+.nk-fill { fill:currentColor; opacity:.10; }
+.nk-gridline { fill:none; stroke:var(--text-2); opacity:.20; stroke-width:1; vector-effect:non-scaling-stroke; stroke-dasharray:3 5; }
+.nk-market-empty { display:grid; place-items:center; min-height:4.75rem; margin:.65rem 0; border-block:1px dashed var(--border); color:var(--text-2); font-size:.875rem; text-align:center; }
+.nk-backtest-layout { display:grid; grid-template-columns:minmax(14rem,1fr) minmax(0,2fr); gap:1rem; align-items:stretch; }
+.nk-backtest-form .form-group { margin-bottom:.85rem; }
+.nk-backtest-form small, .nk-asof { font-size:.875rem; }
+.nk-backtest .nk-asof { margin-top:.65rem; }
+.nk-backtest-form small { color:var(--text-2); }
+.nk-backtest-form button { width:100%; }
+.nk-bt-message { text-align:center; height:100%; display:grid; align-content:center; margin:0; color:var(--text-2); }
+.nk-bt-stats { display:flex; flex-wrap:wrap; gap:1.5rem; border-block:1px solid var(--border); padding:.8rem 0; margin:1rem 0; }
+.nk-bt-stats dt { color:var(--text-2); font-size:.875rem; }
+.nk-bt-stats dd { margin:0; font-weight:650; }
+.nk-bt-stats small { font-weight:400; }
+.nk-bt-figure { margin:1rem 0; }
+.nk-bt-figure figcaption { font-weight:600; }
+.nk-bt-plot { display:grid; grid-template-columns:auto 1fr; direction:ltr; gap:.55rem; align-items:stretch; }
+.nk-bt-plot .nk-history-line { height:7rem; margin:0; }
+.nk-bt-axis { display:flex; flex-direction:column; justify-content:space-between; padding-block:.55rem; color:var(--text-2); font-size:.82rem; }
+.nk-bt-dates { display:flex; justify-content:space-between; direction:ltr; color:var(--text-2); font-size:.875rem; }
+@media(max-width:780px) { .nk-market-grid { grid-template-columns:1fr; } .nk-backtest-layout { grid-template-columns:1fr; } .nk-market-head { align-items:flex-start; flex-wrap:wrap; } .nk-bt-message { min-height:5rem; } }
+.market-tools{display:flex;flex-wrap:wrap;gap:1rem;align-items:center;font-size:.9rem}
+.nk-markets{padding-block:clamp(2rem,3.4vw,3rem) 0}.nk-markets .nk-market-card{border-radius:10px;position:relative;overflow:hidden}
+.nk-change{color:var(--up);background:color-mix(in srgb,var(--up) 9%,transparent);border:0;border-radius:4px}
+.nk-change.nk-negative{color:var(--down);background:color-mix(in srgb,var(--down) 9%,transparent)}
+@media(max-width:620px){.market-tools{gap:.3rem;flex-direction:column}.nk-market-head p{font-size:.85rem}}

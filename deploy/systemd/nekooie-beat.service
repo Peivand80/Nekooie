@@ -1,0 +1,20 @@
+[Unit]
+Description=Nekooie Gold — Celery beat (زمان‌بندی دریافت قیمت و ...)
+After=network.target redis-server.service
+
+[Service]
+User=nekooie
+Group=nekooie
+WorkingDirectory=/srv/nekooie/app
+EnvironmentFile=/srv/nekooie/app/.env
+ExecStart=/srv/nekooie/venv/bin/celery -A config beat -l info --schedule /var/lib/nekooie/celerybeat-schedule
+Restart=always
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/nekooie /var/log/nekooie
+
+[Install]
+WantedBy=multi-user.target

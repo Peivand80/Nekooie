@@ -1,0 +1,24 @@
+{% extends "base.html" %}{% load fa %}
+{% block title %}استعلام فاکتور | {{ site.shop_name }}{% endblock %}
+{% block content %}
+<section class="section container center" style="max-width:560px">
+  <div class="card card-gold-edge">
+  {% if inv %}
+    <h1 style="font-size:1.5rem"><span class="up">✓</span> فاکتور معتبر است</h1>
+    <table><tbody>
+      <tr><th>شماره فاکتور</th><td class="ltr">{{ inv.number|fa }}</td></tr>
+      <tr><th>تاریخ صدور</th><td>{{ inv.issued_at|jdate }}</td></tr>
+      <tr><th>فروشنده</th><td>{{ inv.seller.shop }}</td></tr>
+      <tr><th>کد ملی خریدار</th><td class="ltr">{{ masked_nc|fa }}</td></tr>
+      <tr><th>اقلام</th><td>{% for l in inv.lines %}{{ l.title }} — {{ l.weight|grams }} گرم (عیار {{ l.ayar|fa }})<br>{% endfor %}</td></tr>
+      <tr><th>مبلغ کل</th><td>{{ inv.total|toman }} تومان</td></tr>
+    </tbody></table>
+  {% elif limited %}
+    <h1 style="font-size:1.4rem">درخواست‌های زیاد</h1><p class="muted">چند دقیقه دیگر تلاش کنید.</p>
+  {% else %}
+    <h1 style="font-size:1.5rem"><span class="down">✗</span> فاکتوری با این مشخصات یافت نشد</h1>
+    <p class="muted">این سند توسط {{ site.shop_name }} صادر نشده یا نشانی نادرست است.</p>
+  {% endif %}
+  </div>
+</section>
+{% endblock %}

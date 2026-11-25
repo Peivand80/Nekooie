@@ -1,0 +1,61 @@
+{% extends "base.html" %}{% load static fa %}
+{% block title %}انتخاب زمان تحویل | {{ site.shop_name }}{% endblock %}
+{% block content %}
+<section class="section container" style="max-width:980px">
+  <div class="section-head">
+    <span class="eyebrow">سفارش <span class="ltr">{{ order.code }}</span></span>
+    <h1 style="margin-top:.8rem;font-size:1.8rem">زمان <span class="gold-text">مراجعه و تحویل</span> را انتخاب کنید</h1>
+    <p class="muted">بر اساس تراکم مراجعات، خلوت‌ترین زمان‌ها پیشنهاد شده‌اند. تحویل حداکثر تا {{ site.max_delivery_days|fa }} روز آینده.</p>
+    {% if order.is_payable %}<p class="small">⏳ قفل قیمت: <b class="countdown" data-countdown="{{ order.expires_at.isoformat }}" data-disable="#slot-submit">—</b></p>{% endif %}
+  </div>
+
+  {% if branches|length > 1 %}
+  <nav class="tabs">{% for b in branches %}<a class="tab {% if b.pk == branch.pk %}active{% endif %}" href="?branch={{ b.pk }}">{{ b.name }}</a>{% endfor %}</nav>
+  {% endif %}
+  <p class="muted small"><svg class="icon" style="display:inline"><use href="{% static 'img/icons.svg' %}#pin"></use></svg> {{ branch.name }} — {{ branch.address }}</p>
+
+  <form method="post">
+    {% csrf_token %}
+    <input type="hidden" name="branch" value="{{ branch.pk }}">
+    {% if suggested %}
+    <div class="card card-gold-edge" style="margin-bottom:1.2rem">
+      <h3><svg class="icon" style="display:inline;color:var(--gold-2)"><use href="{% static 'img/icons.svg' %}#spark"></use></svg> پیشنهاد هوشمند</h3>
+      <div class="slot-grid">
+        {% for s in suggested %}
+        <div class="slot">
+          <input type="radio" name="slot" id="sg{{ forloop.counter }}" value="{{ s.start.isoformat }}" {% if forloop.first %}checked{% endif %} required>
+          <label for="sg{{ forloop.counter }}">
+            <span class="small muted">{{ s.start|jdate:"day" }}</span>
+            <span class="time">{{ s.start|jdate:"time" }}</span>
+            {% with l=s.load_label %}<span class="badge badge-{{ l.0 }}">{{ l.1 }}</span>{% endwith %}
+          </label>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+
+    <h3>سایر زمان‌های آزاد</h3>
+    {% for day, slots in days.items %}
+      <details class="day">
+        <summary>{{ day|jdate:"day" }} <span class="muted small">({{ slots|length|fa }} نوبت آزاد)</span></summary>
+        <div class="slot-grid" style="margin-top:.8rem">
+          {% for s in slots %}
+          <div class="slot">
+            <input type="radio" name="slot" id="s{{ forloop.parentloop.counter }}-{{ forloop.counter }}" value="{{ s.start.isoformat }}">
+            <label for="s{{ forloop.parentloop.counter }}-{{ forloop.counter }}"><span class="time">{{ s.start|jdate:"time" }}</span>
+              {% with l=s.load_label %}<span class="badge badge-{{ l.0 }}">{{ l.1 }}</span>{% endwith %}</label>
+          </div>
+          {% endfor %}
+        </div>
+      </details>
+    {% empty %}
+      <p class="empty">در روزهای آینده نوبت آزادی وجود ندارد. لطفاً با فروشگاه تماس بگیرید.</p>
+    {% endfor %}
+    <div class="flex between wrap" style="margin-top:1.5rem">
+      <a class="btn btn-ghost" href="{{ order.get_absolute_url }}">بازگشت</a>
+      <button class="btn btn-gold btn-lg" id="slot-submit" type="submit">{% if order.status == "pending" %}تایید زمان و ادامه پرداخت{% else %}ذخیره زمان جدید{% endif %}</button>
+    </div>
+  </form>
+</section>
+{% endblock %}

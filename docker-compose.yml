@@ -1,0 +1,58 @@
+# اجرای کامل با Docker (برای توسعه یا سرورهایی که به رجیستری داکر دسترسی دارند)
+# در سرورهای داخل ایران ممکن است Docker Hub مسدود باشد؛ از mirror داخلی استفاده کنید (راهنما را ببینید).
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+    # پورت دیتابیس عمداً منتشر نشده است
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes: [redisdata:/data]
+
+  web:
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      POSTGRES_HOST: db
+      REDIS_URL: redis://redis:6379/0
+      CELERY_BROKER_URL: redis://redis:6379/1
+      LOG_FILE: /var/log/nekooie/app.log
+    depends_on:
+      db: {condition: service_healthy}
+      redis: {condition: service_started}
+    volumes: [media:/app/media]
+    ports: ["127.0.0.1:8001:8001"]   # فقط روی localhost؛ Nginx میزبان جلوی آن
+
+  worker:
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    environment: {POSTGRES_HOST: db, REDIS_URL: "redis://redis:6379/0", CELERY_BROKER_URL: "redis://redis:6379/1", LOG_FILE: /var/log/nekooie/app.log}
+    command: ["celery", "-A", "config", "worker", "-l", "info", "--concurrency=2"]
+    depends_on: [db, redis]
+
+  beat:
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    environment: {POSTGRES_HOST: db, REDIS_URL: "redis://redis:6379/0", CELERY_BROKER_URL: "redis://redis:6379/1", LOG_FILE: /var/log/nekooie/app.log}
+    command: ["celery", "-A", "config", "beat", "-l", "info", "--schedule", "/tmp/celerybeat-schedule"]
+    depends_on: [redis]
+
+volumes:
+  pgdata:
+  redisdata:
+  media:

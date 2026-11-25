@@ -1,0 +1,61 @@
+{% extends "base.html" %}{% load static shop_prices fa %}
+{% block head %}{{ block.super }}<link rel="stylesheet" href="{% static 'css/price-detail.css' %}">{% endblock %}
+{% block title %}فاکتور {{ inv.number }} | {{ site.shop_name }}{% endblock %}
+{% block content %}
+<section class="section container invoice" style="max-width:960px">
+  <div class="flex between no-print" style="margin-bottom:1rem">
+    <a class="btn btn-sm btn-ghost" href="{% url 'invoices:list' %}">← فاکتورها</a>
+    <button class="btn btn-sm btn-gold" type="button" data-print><svg class="icon"><use href="{% static 'img/icons.svg' %}#print"></use></svg> چاپ / ذخیره PDF</button>
+  </div>
+  <div class="card">
+    <div class="invoice-head">
+      <div class="flex"><img src="{% static 'img/logo.svg' %}" alt="" width="64"><div><h1 style="font-size:1.3rem;margin:0">صورتحساب فروش طلا</h1><span class="muted small">{{ inv.seller.shop }}</span></div></div>
+      <div class="small">
+        <div>شماره فاکتور: <b class="ltr">{{ inv.number|fa }}</b></div>
+        <div>تاریخ صدور: <b>{{ inv.issued_at|jdate }}</b></div>
+        <div>کد سفارش: <b class="ltr">{{ inv.order.code }}</b></div>
+        {% if inv.tax_tracking_id %}<div>شماره مالیاتی: <b class="ltr">{{ inv.tax_tracking_id }}</b></div>{% endif %}
+      </div>
+      <img class="qr" src="{{ qr }}" alt="QR استعلام اصالت فاکتور">
+    </div>
+    <div class="boxes">
+      <div class="box"><h4>مشخصات فروشنده</h4>
+        <p>{{ inv.seller.name }}</p><p>کد اقتصادی/شناسه ملی: {{ inv.seller.economic_code|default:"—"|fa }}</p>
+        <p>پروانه کسب: {{ inv.seller.license|default:"—"|fa }} · عضویت اتحادیه: {{ inv.seller.union_no|default:"—"|fa }}</p>
+        <p>{{ inv.seller.address }} · کدپستی {{ inv.seller.postal_code|fa }}</p><p>تلفن: {{ inv.seller.phone|fa }}</p></div>
+      <div class="box"><h4>مشخصات خریدار</h4>
+        <p>{{ inv.buyer_name }}</p><p>کد ملی: <span class="ltr">{{ masked_nc|fa }}</span></p><p>موبایل: <span class="ltr">{{ inv.buyer_mobile|fa }}</span></p></div>
+    </div>
+    <div class="table-wrap"><table>
+      <thead><tr><th>#</th><th>شرح کالا</th><th>عیار</th><th>وزن (گرم)</th><th>تعداد</th><th>قیمت هر گرم</th><th>ارزش طلا</th><th>اجرت</th><th>حق‌العمل</th><th>سود</th><th>مالیات</th><th>جمع (تومان)</th></tr></thead>
+      <tbody>{% for l in inv.lines %}<tr><td>{{ forloop.counter|fa }}</td><td>{{ l.title }}</td><td>{{ l.ayar|fa }}</td><td>{{ l.weight|grams }}</td><td>{{ l.qty|fa }}</td><td>{{ l.gram_price|toman }}</td><td>{{ l.gold_value|toman }}</td><td>{{ l.wage|toman }}</td><td>{{ l.commission|toman }}</td><td>{{ l.profit|toman }}</td><td>{{ l.vat|toman }}</td><td><b>{{ l.total|toman }}</b></td></tr>{% endfor %}</tbody>
+    </table></div>
+    {% for line in inv.lines %}
+      {% include "shop/_assay_passport.html" with passport=line.assay_passport item_title=line.title only %}
+    {% endfor %}
+    {% price_share_bar inv %}
+    <div class="grid grid-2" style="margin-top:1rem;align-items:start">
+      <div class="small muted">
+        <p>• مالیات بر ارزش افزوده ({{ inv.vat_percent|grams }}٪) فقط بر اجرت، حق‌العمل و سود محاسبه شده و اصل طلا معاف است.</p>
+        <p>• اصالت این فاکتور را با اسکن QR یا در نشانی زیر استعلام کنید:<br><span class="ltr small">{{ SITE_URL }}{{ inv.get_verify_url }}</span></p>
+        {% if inv.payment %}<p>• پرداخت از درگاه بانکی — کد رهگیری <span class="ltr">{{ inv.payment.ref_id|fa }}</span></p>{% endif %}
+      </div>
+      <ul class="breakdown">
+        <li><span>ارزش طلا</span><span class="num">{{ inv.gold_value|toman }}</span></li>
+        <li><span>اجرت + حق‌العمل</span><span class="num">{{ inv.wage|add:inv.commission|toman }}</span></li>
+        <li><span>سود فروشنده</span><span class="num">{{ inv.profit|toman }}</span></li>
+        <li><span>مالیات بر ارزش افزوده</span><span class="num">{{ inv.vat|toman }}</span></li>
+        <li class="total"><span>جمع کل</span><span class="num">{{ inv.total|toman }} تومان</span></li>
+        <li class="small muted" style="border:0">{{ inv.total|toman_words }}</li>
+      </ul>
+    </div>
+    {% if appt and inv.order.status != "delivered" %}
+    <div class="note flex between wrap" style="margin-top:1rem">
+      <div><b>تحویل:</b> {{ appt.start|jdate }} — {{ appt.branch.name }}<br><span class="small muted">کارت ملی را همراه داشته باشید.</span></div>
+      <div class="flex"><div class="pickup-code" style="font-size:1.5rem">{{ appt.pickup_code|fa }}</div><img class="qr" src="{{ pickup_qr }}" alt="QR کد تحویل" style="width:80px;height:80px"></div>
+    </div>
+    {% endif %}
+    <div class="flex between" style="margin-top:2.5rem"><span class="small">مهر و امضای فروشنده</span><span class="small">امضای خریدار</span></div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,9 @@
+# /etc/postgresql/16/main/pg_hba.conf  — فقط اتصال محلی با رمز scram
+# TYPE  DATABASE  USER             ADDRESS        METHOD
+local   all       postgres                        peer
+local   nekooie   nekooie_owner                   scram-sha-256
+local   nekooie   nekooie_backup                  scram-sha-256
+host    nekooie   nekooie_app      127.0.0.1/32   scram-sha-256
+host    nekooie   nekooie_owner    127.0.0.1/32   scram-sha-256
+host    nekooie   nekooie_backup   127.0.0.1/32   scram-sha-256
+# هر اتصال دیگری رد می‌شود

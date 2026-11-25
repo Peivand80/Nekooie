@@ -1,0 +1,22 @@
+{% load fa %}
+{% if orders %}
+<div class="table-wrap" style="margin-top:1rem">
+<table>
+  <thead><tr><th>کد سفارش</th><th>تاریخ</th><th>شرح</th><th>مبلغ (تومان)</th><th>وضعیت</th><th></th></tr></thead>
+  <tbody>
+  {% for o in orders %}
+    <tr>
+      <td class="ltr">{{ o.code }}</td>
+      <td>{{ o.created_at|jdate:"date" }}</td>
+      <td>{% for i in o.items.all %}{{ i.title }} — {{ i.weight|grams }} گرم{% if i.quantity > 1 %} × {{ i.quantity|fa }}{% endif %}{% endfor %}</td>
+      <td class="num">{{ o.total|toman }}</td>
+      <td><b class="status-{{ o.status }}">{{ o.get_status_display }}</b></td>
+      <td><a class="btn btn-sm" href="{{ o.get_absolute_url }}">جزئیات</a></td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% else %}
+<div class="empty">هنوز سفارشی ثبت نکرده‌اید.</div>
+{% endif %}

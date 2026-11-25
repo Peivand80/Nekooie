@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block title %}پرسش‌های متداول | {{ site.shop_name }}{% endblock %}
+{% block content %}
+<section class="section container" style="max-width:860px">
+  <div class="section-head"><h1>پرسش‌های <span class="gold-text">متداول</span></h1></div>
+  <div class="faq">{% for f in faqs %}<details{% if forloop.first %} open{% endif %}><summary>{{ f.question }}</summary><p>{{ f.answer }}</p>{% if f.link %}<a href="{{ f.link }}">بیشتر بخوانید</a>{% endif %}</details>{% empty %}<p class="empty">هنوز پرسشی ثبت نشده است.</p>{% endfor %}</div>
+</section>
+{% endblock %}

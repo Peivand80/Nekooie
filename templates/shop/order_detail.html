@@ -1,0 +1,59 @@
+{% extends "base.html" %}{% load static shop_prices fa %}
+{% block head %}{{ block.super }}<link rel="stylesheet" href="{% static 'css/price-detail.css' %}">{% endblock %}
+{% block title %}سفارش {{ order.code }} | {{ site.shop_name }}{% endblock %}
+{% block content %}
+<div class="container dash">
+  {% include "partials/dash_nav.html" %}
+  <div class="stack">
+    <div class="card">
+      <div class="flex between wrap">
+        <h1 style="font-size:1.4rem;margin:0">سفارش <span class="ltr">{{ order.code }}</span></h1>
+        <b class="status-{{ order.status }}">{{ order.get_status_display }}</b>
+      </div>
+      <div class="timeline">{% for s in order.steps %}<div class="t {% if s.done %}done{% endif %}">{{ s.label }}</div>{% endfor %}</div>
+      <p class="small muted">ثبت: {{ order.created_at|jdate }} {% if order.paid_at %}· پرداخت: {{ order.paid_at|jdate }}{% endif %} {% if order.delivered_at %}· تحویل: {{ order.delivered_at|jdate }}{% endif %}</p>
+    </div>
+
+    {% if order.is_payable %}
+    <div class="note flex between wrap">
+      <span>⏳ قیمت این پیش‌فاکتور تا <b class="countdown" data-countdown="{{ order.expires_at.isoformat }}">—</b> دیگر قفل است.</span>
+      <div class="flex">
+        {% if order.appointment %}<a class="btn btn-gold btn-sm" href="{% url 'payments:review' order.code %}">ادامه و پرداخت</a>
+        {% else %}<a class="btn btn-gold btn-sm" href="{% url 'appointments:choose' order.code %}">انتخاب زمان تحویل</a>{% endif %}
+        <form method="post" action="{% url 'shop:order_cancel' order.code %}" data-confirm="سفارش لغو شود؟">{% csrf_token %}<button class="btn btn-sm btn-danger" type="submit">لغو</button></form>
+      </div>
+    </div>
+    {% endif %}
+
+    {% if order.appointment and order.status in "paid ready" %}
+    <div class="card card-gold-edge grid grid-2" style="align-items:center">
+      <div>
+        <h3>نوبت تحویل</h3>
+        <p><b>{{ order.appointment.start|jdate:"day" }}</b> ساعت <b>{{ order.appointment.start|jdate:"time" }}</b></p>
+        <p class="muted small">{{ order.appointment.branch.name }} — {{ order.appointment.branch.address }}</p>
+        <p class="small">همراه داشتن <b>کارت ملی</b> الزامی است. <a href="{% url 'appointments:choose' order.code %}">تغییر زمان</a></p>
+      </div>
+      <div class="center"><span class="muted small">کد تحویل</span><div class="pickup-code gold-text">{{ order.appointment.pickup_code|fa }}</div></div>
+    </div>
+    {% endif %}
+
+    <div class="card">
+      <h3>جزئیات مالی</h3>
+      {% for i in order.items.all %}<p><b>{{ i.title }}</b> — عیار {{ i.ayar|fa }} — {{ i.weight|grams }} گرم{% if i.quantity > 1 %} × {{ i.quantity|fa }}{% endif %}</p>
+      {% include "shop/_assay_passport.html" with passport=i.assay_passport only %}
+    {% endfor %}
+      {% price_share_bar order %}
+      <ul class="breakdown">
+        <li><span class="muted">نرخ هر گرم ۱۸ عیار (قفل‌شده)</span><span class="num">{{ order.gram18_price|toman }}</span></li>
+        <li><span class="muted">ارزش طلا</span><span class="num">{{ order.gold_value|toman }}</span></li>
+        <li><span class="muted">اجرت</span><span class="num">{{ order.wage|toman }}</span></li>
+        <li><span class="muted">حق‌العمل</span><span class="num">{{ order.commission|toman }}</span></li>
+        <li><span class="muted">سود فروشنده</span><span class="num">{{ order.profit|toman }}</span></li>
+        <li><span class="muted">مالیات بر ارزش افزوده ({{ order.vat_percent|grams }}٪)</span><span class="num">{{ order.vat|toman }}</span></li>
+        <li class="total"><span>جمع کل</span><span class="gold-text num">{{ order.total|toman }} تومان</span></li>
+      </ul>
+      {% if order.invoice %}<a class="btn" href="{{ order.invoice.get_absolute_url }}"><svg class="icon"><use href="{% static 'img/icons.svg' %}#invoice"></use></svg> مشاهده فاکتور رسمی</a>{% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

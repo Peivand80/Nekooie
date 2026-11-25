@@ -1,0 +1,22 @@
+{% extends "base.html" %}{% load static %}
+{% block title %}احراز هویت | {{ site.shop_name }}{% endblock %}
+{% block content %}
+<div class="auth-wrap">
+  <form method="post" class="card card-gold-edge auth-card" style="width:min(560px,100%)" novalidate>
+    {% csrf_token %}
+    <img class="brand-mark" src="{% static 'img/logo.svg' %}" alt="">
+    <h1 class="center" style="font-size:1.5rem">تکمیل اطلاعات و احراز هویت</h1>
+    <p class="center muted small">طبق مقررات خرید و فروش طلا، هویت خریدار باید احراز شود. اطلاعات شما رمزنگاری و محرمانه نگه‌داری می‌شود.</p>
+    <div class="grid grid-2" style="gap:0 1rem">
+      <div class="form-group">{{ form.first_name.label_tag }}{{ form.first_name }}{{ form.first_name.errors }}</div>
+      <div class="form-group">{{ form.last_name.label_tag }}{{ form.last_name }}{{ form.last_name.errors }}</div>
+      <div class="form-group">{{ form.national_code.label_tag }}{{ form.national_code }}{{ form.national_code.errors }}</div>
+      <div class="form-group">{{ form.birth_date.label_tag }}{{ form.birth_date }}{{ form.birth_date.errors }}</div>
+    </div>
+    <div class="form-group">{{ form.email.label_tag }}{{ form.email }}{{ form.email.errors }}</div>
+    <div class="form-group"><label class="check">{{ form.accept_terms }} <span>{{ form.accept_terms.label }} (<a href="{% url 'core:terms' %}" target="_blank">قوانین</a> · <a href="{% url 'core:privacy' %}" target="_blank">حریم خصوصی</a>)</span></label>{{ form.accept_terms.errors }}</div>
+    <div class="form-group"><label class="check">{{ form.marketing_opt_in }} <span>{{ form.marketing_opt_in.label }}</span></label></div>
+    <button class="btn btn-gold btn-block btn-lg" type="submit">ثبت و احراز هویت</button>
+  </form>
+</div>
+{% endblock %}
