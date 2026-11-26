@@ -7,8 +7,10 @@ WORKDIR /app
 COPY requirements.txt .
 RUN pip install -r requirements.txt
 COPY --chown=nekooie:nekooie . .
-RUN DJANGO_SETTINGS_MODULE=config.settings.base python manage.py collectstatic --noinput -v0 \
-    && mkdir -p /app/media /var/log/nekooie && chown -R nekooie /app/media /var/log/nekooie
+RUN mkdir -p /app/staticfiles /app/media /var/log/nekooie \
+    && DJANGO_SETTINGS_MODULE=config.settings.base python manage.py collectstatic --noinput -v0 \
+    && chown -R nekooie:nekooie /app/staticfiles /app/media /var/log/nekooie \
+    && chmod -R a+rX /app/staticfiles
 USER nekooie
 ENV DJANGO_SETTINGS_MODULE=config.settings.prod WEB_CONCURRENCY=2
 EXPOSE 8001
